@@ -4,7 +4,7 @@ import Link from "next/link";
 const socialLinks = [
   {
     label: "Facebook",
-    href: "https://www.facebook.com/holapr1",
+    href: "https://www.facebook.com/holapuertoricotv",
   },
   {
     label: "Instagram",
