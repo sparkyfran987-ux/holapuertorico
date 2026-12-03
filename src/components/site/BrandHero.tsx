@@ -55,7 +55,7 @@ export default function BrandHero() {
               </Link>
 
               <a
-                href="https://www.facebook.com/holapr1/"
+                href="https://www.facebook.com/holapuertoricotv"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3.5 text-sm font-black text-white transition hover:border-white hover:bg-white/10"
@@ -104,7 +104,7 @@ export default function BrandHero() {
               </div>
 
               <a
-                href="https://www.facebook.com/holapr1/"
+                href="https://www.facebook.com/holapuertoricotv"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm font-bold text-white transition hover:text-[#ff647f]"
@@ -117,7 +117,7 @@ export default function BrandHero() {
             {/* Facebook Page Plugin */}
             <div className="mx-auto w-full max-w-[500px] overflow-hidden rounded-2xl border border-white/15 bg-white p-2 shadow-[0_20px_65px_rgba(0,0,0,0.25)] sm:p-3">
               <iframe
-                src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fholapr1&tabs=timeline&width=500&height=600&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true"
+                src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fholapuertoricotv&tabs=timeline&width=500&height=600&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true"
                 title="Publicaciones de Facebook de Hola Puerto Rico"
                 width="500"
                 height="600"
