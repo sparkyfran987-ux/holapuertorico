@@ -216,7 +216,7 @@ export default function FeaturedNews() {
             {/* Reproductor de YouTube */}
             <div className="relative aspect-video w-full overflow-hidden rounded-[20px] bg-black">
               <iframe
-                src="https://www.youtube.com/embed/F4jJetEHaB8?si=coppGXcITKp3PH5w"
+                src="https://www.youtube.com/embed/J50GbjMt6cY?si=oiupImL3F-yzZa_A"
                 title="Hola Puerto Rico TV - Canal oficial"
                 className="absolute inset-0 h-full w-full border-0"
                 loading="lazy"
