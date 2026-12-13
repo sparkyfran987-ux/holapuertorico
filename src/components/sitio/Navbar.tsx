@@ -75,7 +75,7 @@ export default function Navbar({ active }: NavbarProps) {
   return (
     <nav className="border-b border-black/5 bg-white">
       <div className="mx-auto flex max-w-[1500px] items-center gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
-        <span className="hidden shrink-0 pr-1 text-[9px] font-bold uppercase tracking-[0.2em] text-tinta/35 lg:block">
+        <span className="hidden shrink-0 pr-1 text-[9px] font-bold uppercase tracking-[0.2em] text-azul/50 lg:block">
           Secciones
         </span>
 
@@ -89,7 +89,7 @@ export default function Navbar({ active }: NavbarProps) {
                 href={item.href}
                 className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.1em] transition sm:px-4 sm:text-[11px] ${
                   selected
-                    ? "bg-rojo text-white shadow-sm shadow-red-600/20"
+                    ? "bg-azul text-white shadow-sm shadow-blue-900/20"
                     : "text-tinta/55 hover:bg-humo hover:text-tinta"
                 }`}
               >

@@ -172,7 +172,7 @@ export default function FeaturedNews() {
         <div className="mt-20">
           <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-rojo">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-azul">
                 Nuestro contenido digital
               </p>
 
@@ -256,7 +256,7 @@ export default function FeaturedNews() {
                 <span className="h-1 w-4 rounded-full bg-azul" />
               </div>
 
-              <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-rojo">
+              <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-azul">
                 Producciones originales
               </p>
 
@@ -318,7 +318,7 @@ export default function FeaturedNews() {
         {/* Esencia */}
         <div className="mt-20 grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-rojo">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-azul">
               Nuestra esencia
             </p>
 
@@ -357,20 +357,20 @@ export default function FeaturedNews() {
         </div>
 
         {/* Cierre */}
-        <div className="relative mt-20 overflow-hidden rounded-[2rem] bg-tinta px-6 py-16 text-center text-white shadow-2xl sm:px-12 sm:py-20">
+        <div className="relative mt-20 overflow-hidden rounded-[2rem] bg-[linear-gradient(120deg,#071428_0%,#0b2352_55%,#0d2f6b_100%)] px-6 py-16 text-center text-white shadow-2xl sm:px-12 sm:py-20">
           <div
             aria-hidden="true"
             className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#d21f2c]/25 blur-[90px]"
           />
           <div
             aria-hidden="true"
-            className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-[#0d2f6b]/45 blur-[90px]"
+            className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-[#d21f2c]/25 blur-[90px]"
           />
 
           <div className="relative">
             <div className="mx-auto mb-6 h-1 w-14 rounded-full bg-gradient-to-r from-[#d21f2c] to-[#3d78d1]" />
 
-            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-red-300">
+            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#9db9ef]">
               ¡Hola Puerto Rico!
             </p>
 

@@ -8,40 +8,50 @@ const datos = [
 
 export default function BrandHero() {
   return (
-    <section className="relative isolate overflow-hidden bg-white">
-      {/* Fondo */}
+    <section className="relative isolate overflow-hidden bg-[#071428] text-white">
+      {/* Fondo azul marino con acentos */}
       <div
         aria-hidden="true"
-        className="cuadricula mascara-degradada absolute inset-x-0 top-0 h-[520px]"
+        className="absolute inset-0 bg-[linear-gradient(120deg,#061021_0%,#0b2352_40%,#0f3a80_75%,#0d2f6b_100%)]"
       />
 
       <div
         aria-hidden="true"
-        className="absolute -left-32 top-10 h-[420px] w-[420px] rounded-full bg-[#d21f2c]/10 blur-[110px]"
+        className="absolute inset-0 opacity-40 [background-image:repeating-linear-gradient(90deg,transparent,transparent_78px,rgba(255,255,255,0.05)_78px,rgba(255,255,255,0.05)_79px)]"
       />
 
       <div
         aria-hidden="true"
-        className="absolute -right-32 top-32 h-[420px] w-[420px] rounded-full bg-[#0d2f6b]/10 blur-[110px]"
+        className="absolute -left-32 top-1/2 h-[480px] w-[480px] -translate-y-1/2 rounded-full border-[52px] border-white/[0.06]"
       />
 
-      <div className="relative mx-auto max-w-[1440px] px-5 pb-16 pt-14 sm:px-8 sm:pt-20 lg:px-10 lg:pb-24 lg:pt-24">
+      <div
+        aria-hidden="true"
+        className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#d21f2c]/12 blur-[120px]"
+      />
+
+      <div
+        aria-hidden="true"
+        className="absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-[#3d78d1]/30 blur-[110px]"
+      />
+
+      <div className="relative mx-auto max-w-[1440px] px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           {/* Texto */}
           <div className="aparecer min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full border border-black/5 bg-white/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-tinta/55 shadow-sm backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-rojo" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white/70 backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#ff8a95]" />
               Medio digital de Puerto Rico
             </span>
 
-            <h1 className="mt-6 text-[clamp(2.6rem,7vw,5.2rem)] font-black leading-[0.94] tracking-[-0.05em] text-tinta">
+            <h1 className="mt-6 text-[clamp(2.8rem,7.4vw,5.6rem)] font-black leading-[0.92] tracking-[-0.05em]">
               Hola,
-              <span className="block bg-gradient-to-r from-[#d21f2c] via-[#e5484d] to-[#0d2f6b] bg-clip-text text-transparent">
+              <span className="block bg-gradient-to-r from-[#ff7b88] via-[#ffd7dc] to-[#a9c7ff] bg-clip-text text-transparent">
                 Puerto Rico
               </span>
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-8 text-tinta/60 sm:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-8 text-white/70 sm:text-lg">
               Noticias locales, cultura, entretenimiento y lo que mueve a la
               isla. Claro, cercano y siempre contigo.
             </p>
@@ -49,7 +59,7 @@ export default function BrandHero() {
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 href="#destacadas"
-                className="inline-flex items-center gap-2 rounded-full bg-tinta px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-tinta/15 transition hover:-translate-y-0.5 hover:bg-rojo hover:shadow-xl hover:shadow-red-600/20"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-bold text-[#071428] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-[#dbe7ff]"
               >
                 Ver destacadas
                 <span aria-hidden="true">↓</span>
@@ -59,7 +69,7 @@ export default function BrandHero() {
                 href="https://www.facebook.com/holapuertoricotv"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-6 py-3.5 text-sm font-bold text-tinta shadow-sm transition hover:-translate-y-0.5 hover:border-black/20 hover:shadow-md"
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/10"
               >
                 Síguenos en Facebook
                 <span aria-hidden="true">↗</span>
@@ -71,12 +81,12 @@ export default function BrandHero() {
               {datos.map((dato) => (
                 <div
                   key={dato.etiqueta}
-                  className="rounded-2xl border border-black/5 bg-white/70 px-4 py-3.5 shadow-sm backdrop-blur"
+                  className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3.5 backdrop-blur"
                 >
-                  <p className="text-xl font-black tracking-tight text-tinta">
+                  <p className="text-xl font-black tracking-tight text-white">
                     {dato.valor}
                   </p>
-                  <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-tinta/40">
+                  <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-white/45">
                     {dato.etiqueta}
                   </p>
                 </div>
@@ -88,10 +98,10 @@ export default function BrandHero() {
           <div className="relative mx-auto w-full min-w-0 max-w-[500px] lg:mx-0 lg:ml-auto">
             <div
               aria-hidden="true"
-              className="absolute inset-x-6 -bottom-6 h-24 rounded-[2rem] bg-gradient-to-r from-[#d21f2c]/25 to-[#0d2f6b]/25 blur-2xl"
+              className="absolute inset-x-6 -bottom-6 h-24 rounded-[2rem] bg-[#d21f2c]/35 blur-2xl"
             />
 
-            <div className="relative overflow-hidden rounded-[1.75rem] border border-black/5 bg-white p-2.5 shadow-[0_24px_70px_-24px_rgba(10,16,32,0.35)]">
+            <div className="relative overflow-hidden rounded-[1.75rem] border border-white/15 bg-white p-2.5 shadow-[0_28px_80px_-24px_rgba(0,0,0,0.7)]">
               <div className="mb-2 flex items-center justify-between gap-3 px-2 pt-1">
                 <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-tinta/40">
                   En vivo desde Facebook
@@ -156,12 +166,17 @@ export default function BrandHero() {
               </div>
             </div>
 
-            <p className="mt-3 text-center text-[9px] font-bold uppercase tracking-[0.18em] text-tinta/30">
+            <p className="mt-3 text-center text-[9px] font-bold uppercase tracking-[0.18em] text-white/40">
               Aquí siempre es buena noticia
             </p>
           </div>
         </div>
       </div>
+
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#d21f2c] via-white/80 to-[#0d2f6b]"
+      />
     </section>
   );
 }
