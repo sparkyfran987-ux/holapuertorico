@@ -54,7 +54,7 @@ export default async function HomePage() {
   const breakingNews = noticias.find((article) => article.breaking) ?? null;
 
   return (
-    <div className="min-h-screen bg-marfil text-tinta">
+    <div className="min-h-screen bg-white text-[#071428]">
       <Header />
 
       <SponsorCarouselLoader />
@@ -75,22 +75,19 @@ export default async function HomePage() {
 
         <FacebookFollow />
 
-        <section className="border-t-2 border-tinta bg-marfil">
+        <section className="bg-white">
           <div className="mx-auto max-w-[1100px] px-5 py-16 sm:px-8 lg:py-20">
             <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-rojo">
+                <span className="inline-flex items-center gap-2 rounded-full border border-black/5 bg-humo px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-tinta/50">
                   Contacto
-                </p>
+                </span>
 
-                <h2 className="mt-4 text-4xl font-black leading-[0.95] tracking-[-0.045em] sm:text-5xl">
+                <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-tinta sm:text-4xl">
                   Hablemos
-                  <span className="block font-serif font-normal italic text-rojo">
-                    de tu próxima idea.
-                  </span>
                 </h2>
 
-                <p className="mt-5 max-w-md text-sm leading-7 text-tinta/55">
+                <p className="mt-4 max-w-md text-sm leading-7 text-tinta/55">
                   Publicidad, colaboraciones o cualquier pregunta sobre
                   Hola Puerto Rico. Estamos para ayudarte.
                 </p>
@@ -99,9 +96,9 @@ export default async function HomePage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <a
                   href="mailto:luis@medianaranja.agency"
-                  className="group border-2 border-tinta bg-white p-6 transition hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#c1121f]"
+                  className="group rounded-2xl border border-black/5 bg-humo p-6 transition hover:-translate-y-1 hover:bg-white hover:shadow-lg"
                 >
-                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-tinta/35">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-tinta/35">
                     Correo
                   </p>
 
@@ -112,9 +109,9 @@ export default async function HomePage() {
 
                 <a
                   href="tel:+19395399979"
-                  className="group border-2 border-tinta bg-white p-6 transition hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#12306b]"
+                  className="group rounded-2xl border border-black/5 bg-humo p-6 transition hover:-translate-y-1 hover:bg-white hover:shadow-lg"
                 >
-                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-tinta/35">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-tinta/35">
                     Teléfono
                   </p>
 

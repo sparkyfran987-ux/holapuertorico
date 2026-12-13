@@ -44,7 +44,7 @@ export default function FacebookFollow() {
     <section className="relative overflow-hidden bg-tinta py-20 text-white sm:py-24">
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#bf0a30] via-white to-[#1877F2]"
+        className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#d21f2c] via-white to-[#1877F2]"
       />
 
       <div
@@ -54,7 +54,7 @@ export default function FacebookFollow() {
 
       <div
         aria-hidden="true"
-        className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-[#bf0a30]/20 blur-3xl"
+        className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-[#d21f2c]/25 blur-3xl"
       />
 
       <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8">
@@ -63,7 +63,7 @@ export default function FacebookFollow() {
             Conéctate con nosotros
           </p>
 
-          <h2 className="mt-4 text-4xl font-black leading-[0.95] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
+          <h2 className="mt-4 text-4xl font-black tracking-[-0.045em] sm:text-5xl lg:text-6xl">
             Hola Puerto Rico está en tus redes.
           </h2>
 
@@ -83,10 +83,10 @@ export default function FacebookFollow() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={network.label}
-              className="group border-2 border-white/10 bg-white/[0.04] p-7 transition duration-300 hover:-translate-y-1 hover:border-white/30 hover:bg-white/[0.08] sm:p-8"
+              className="group rounded-3xl border border-white/10 bg-white/[0.05] p-7 transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.09] sm:p-8"
             >
               <div
-                className="flex h-14 w-14 items-center justify-center text-white shadow-lg transition group-hover:scale-105"
+                className="flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-lg transition group-hover:scale-105"
                 style={{
                   backgroundColor: network.color,
                   boxShadow: `0 10px 30px ${network.color}30`,

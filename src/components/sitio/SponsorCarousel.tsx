@@ -55,10 +55,6 @@ export default function SponsorCarousel({
         aria-hidden="true"
       />
 
-      <span className="absolute left-3 top-3 z-10 bg-tinta/70 px-2 py-1 text-[8px] font-black uppercase tracking-[0.18em] text-white/80 backdrop-blur-sm">
-        Auspiciadores
-      </span>
-
       <div className="flex h-[140px] w-full items-center justify-center px-5 sm:h-[170px] lg:h-[213px]">
         <a
           key={logo.id}

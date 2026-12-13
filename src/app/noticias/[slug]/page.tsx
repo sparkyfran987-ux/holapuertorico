@@ -97,7 +97,7 @@ export default async function NewsDetailPage({
     "/noticias?categoria=" + encodeURIComponent(article.category);
 
   return (
-    <div className="min-h-screen bg-white text-gray-950">
+    <div className="min-h-screen bg-white text-tinta">
       <Header />
 
       <Navbar active="Noticias" />
@@ -109,26 +109,26 @@ export default async function NewsDetailPage({
       <main>
         <article className="mx-auto max-w-[1300px] px-4 pb-16 pt-7 sm:px-6 lg:px-8 lg:pt-9">
           {/* Breadcrumb */}
-          <div className="mb-7 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400">
+          <div className="mb-7 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-tinta/35">
             <Link
               href="/"
-              className="transition-colors hover:text-red-600"
+              className="transition-colors hover:text-rojo"
             >
               Inicio
             </Link>
 
-            <span className="text-gray-300">•</span>
+            <span className="text-tinta/20">•</span>
 
             <Link
               href="/noticias"
-              className="transition-colors hover:text-red-600"
+              className="transition-colors hover:text-rojo"
             >
               Noticias
             </Link>
 
-            <span className="text-gray-300">•</span>
+            <span className="text-tinta/20">•</span>
 
-            <span className="text-gray-500">{article.category}</span>
+            <span className="text-tinta/50">{article.category}</span>
           </div>
 
           {/* Encabezado e imagen */}
@@ -136,42 +136,42 @@ export default async function NewsDetailPage({
             <header className="max-w-3xl">
               <Link
                 href={categoryUrl}
-                className="inline-flex border-l-[3px] border-red-600 pl-3 text-[11px] font-black uppercase tracking-[0.16em] text-red-600 transition-colors hover:text-red-700"
+                className="inline-flex border-l-[3px] border-red-600 pl-3 text-[11px] font-black uppercase tracking-[0.16em] text-rojo transition-colors hover:text-red-700"
               >
                 {article.category}
               </Link>
 
-              <h1 className="mt-4 text-4xl font-black leading-[1.04] tracking-[-0.045em] text-gray-950 sm:text-5xl lg:text-[52px]">
+              <h1 className="mt-4 text-4xl font-black leading-[1.04] tracking-[-0.045em] text-tinta sm:text-5xl lg:text-[52px]">
                 {article.title}
               </h1>
 
               {article.excerpt && (
-                <p className="mt-5 max-w-2xl text-[17px] leading-7 text-gray-600 sm:text-[18px]">
+                <p className="mt-5 max-w-2xl text-[17px] leading-7 text-tinta/60 sm:text-[18px]">
                   {article.excerpt}
                 </p>
               )}
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-gray-200 pt-5">
+              <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-black/5 pt-5">
                 <div>
-                  <span className="text-[9px] font-black uppercase tracking-[0.15em] text-gray-400">
+                  <span className="text-[9px] font-black uppercase tracking-[0.15em] text-tinta/35">
                     Por
                   </span>
 
-                  <p className="mt-1 text-sm font-bold text-gray-900">
+                  <p className="mt-1 text-sm font-bold text-tinta">
                     {article.author}
                   </p>
                 </div>
 
                 {formattedDate && (
                   <>
-                    <span className="hidden h-7 w-px bg-gray-200 sm:block" />
+                    <span className="hidden h-7 w-px bg-tinta/10 sm:block" />
 
                     <div>
-                      <span className="text-[9px] font-black uppercase tracking-[0.15em] text-gray-400">
+                      <span className="text-[9px] font-black uppercase tracking-[0.15em] text-tinta/35">
                         Publicado
                       </span>
 
-                      <p className="mt-1 text-sm font-medium text-gray-500">
+                      <p className="mt-1 text-sm font-medium text-tinta/50">
                         {formattedDate}
                       </p>
                     </div>
@@ -183,7 +183,7 @@ export default async function NewsDetailPage({
             {/* Imagen */}
             {article.image_url && (
               <div className="order-first lg:order-none">
-                <div className="overflow-hidden bg-gray-50">
+                <div className="overflow-hidden bg-humo">
                   <Image
                     src={article.image_url}
                     alt={article.title}
@@ -201,7 +201,7 @@ export default async function NewsDetailPage({
           {/* Contenido y auspiciador */}
           <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div>
-              <div className="border-t border-gray-200 pt-9">
+              <div className="border-t border-black/5 pt-9">
                 {(article.content ?? "")
                   .split("\n")
                   .map((paragraph, index) => {
@@ -214,7 +214,7 @@ export default async function NewsDetailPage({
                     return (
                       <p
                         key={index}
-                        className="mb-6 text-[17px] leading-[1.85] text-gray-700 sm:text-[18px]"
+                        className="mb-6 text-[17px] leading-[1.85] text-tinta/75 sm:text-[18px]"
                       >
                         {trimmed}
                       </p>
@@ -222,19 +222,19 @@ export default async function NewsDetailPage({
                   })}
 
                 {!article.content?.trim() && (
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-tinta/50">
                     El contenido completo de esta noticia no está disponible.
                   </p>
                 )}
               </div>
 
               {/* Autor */}
-              <div className="mt-10 border-t border-gray-200 pt-6">
-                <p className="text-[9px] font-black uppercase tracking-[0.16em] text-gray-400">
+              <div className="mt-10 border-t border-black/5 pt-6">
+                <p className="text-[9px] font-black uppercase tracking-[0.16em] text-tinta/35">
                   Publicado por
                 </p>
 
-                <p className="mt-2 text-sm font-bold text-gray-900">
+                <p className="mt-2 text-sm font-bold text-tinta">
                   {article.author}
                 </p>
               </div>
@@ -255,14 +255,14 @@ export default async function NewsDetailPage({
 
         {/* Noticias relacionadas */}
         {relatedNews.length > 0 && (
-          <section className="border-t border-gray-200 bg-gray-50">
+          <section className="border-t border-black/5 bg-humo">
             <div className="mx-auto max-w-[1500px] px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
               <div className="mb-8">
-                <span className="text-[10px] font-black uppercase tracking-[0.17em] text-red-600">
+                <span className="text-[10px] font-black uppercase tracking-[0.17em] text-rojo">
                   Más contenido
                 </span>
 
-                <h2 className="mt-2 text-3xl font-black tracking-[-0.03em] text-gray-950 sm:text-4xl">
+                <h2 className="mt-2 text-3xl font-black tracking-[-0.03em] text-tinta sm:text-4xl">
                   Noticias relacionadas
                 </h2>
               </div>

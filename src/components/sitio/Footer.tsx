@@ -15,10 +15,13 @@ const redes = [
 
 export default function Footer() {
   return (
-    <footer className="bg-tinta text-white">
-      <div aria-hidden="true" className="filete-pr h-1.5 w-full" />
+    <footer className="relative overflow-hidden bg-tinta text-white">
+      <div
+        aria-hidden="true"
+        className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#0d2f6b]/50 blur-[100px]"
+      />
 
-      <div className="mx-auto max-w-[1400px] px-5 py-12 sm:px-8">
+      <div className="relative mx-auto max-w-[1400px] px-5 py-12 sm:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <Link href="/" aria-label="Hola Puerto Rico+, inicio">
@@ -27,18 +30,18 @@ export default function Footer() {
                 alt="Hola Puerto Rico+"
                 width={150}
                 height={50}
-                className="h-auto w-[130px] brightness-0 invert"
+                className="h-auto w-[125px] brightness-0 invert"
               />
             </Link>
 
-            <p className="mt-5 max-w-xs text-sm leading-6 text-white/50">
-              Más contenido • Más Puerto Rico • Siempre contigo.
+            <p className="mt-5 max-w-xs text-sm leading-6 text-white/45">
+              Más contenido · Más Puerto Rico · Siempre contigo.
               <span className="mt-1 block">Aquí siempre es buena noticia.</span>
             </p>
           </div>
 
           <div>
-            <p className="text-[9px] font-black uppercase tracking-[0.24em] text-white/35">
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/30">
               Secciones
             </p>
 
@@ -47,7 +50,7 @@ export default function Footer() {
                 <li key={enlace.label}>
                   <Link
                     href={enlace.href}
-                    className="text-sm font-semibold text-white/65 transition hover:text-white"
+                    className="text-sm font-semibold text-white/60 transition hover:text-white"
                   >
                     {enlace.label}
                   </Link>
@@ -57,7 +60,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <p className="text-[9px] font-black uppercase tracking-[0.24em] text-white/35">
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/30">
               Síguenos
             </p>
 
@@ -68,7 +71,7 @@ export default function Footer() {
                     href={red.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-semibold text-white/65 transition hover:text-white"
+                    className="text-sm font-semibold text-white/60 transition hover:text-white"
                   >
                     {red.label} ↗
                   </a>
@@ -78,7 +81,7 @@ export default function Footer() {
 
             <a
               href="mailto:luis@medianaranja.agency"
-              className="mt-5 inline-block border-b border-white/20 pb-0.5 text-xs text-white/45 transition hover:border-white hover:text-white"
+              className="mt-5 inline-block border-b border-white/15 pb-0.5 text-xs text-white/40 transition hover:border-white/60 hover:text-white"
             >
               luis@medianaranja.agency
             </a>
@@ -86,14 +89,14 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
-          <p className="text-[11px] text-white/35">
+          <p className="text-[11px] text-white/30">
             © {new Date().getFullYear()} Hola Puerto Rico+. Todos los derechos
             reservados.
           </p>
 
           <a
             href="#inicio"
-            className="text-[10px] font-black uppercase tracking-[0.16em] text-white/45 transition hover:text-white"
+            className="rounded-full border border-white/10 px-3.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white/45 transition hover:border-white/30 hover:text-white"
           >
             Volver al inicio ↑
           </a>

@@ -73,13 +73,13 @@ export default function Navbar({ active }: NavbarProps) {
   }
 
   return (
-    <nav className="border-b-2 border-tinta bg-tinta text-white">
-      <div className="mx-auto flex max-w-[1500px] items-stretch px-4 sm:px-6 lg:px-8">
-        <span className="hidden shrink-0 items-center border-r border-white/15 pr-5 text-[9px] font-black uppercase tracking-[0.24em] text-white/40 lg:flex">
+    <nav className="border-b border-black/5 bg-white">
+      <div className="mx-auto flex max-w-[1500px] items-center gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
+        <span className="hidden shrink-0 pr-1 text-[9px] font-bold uppercase tracking-[0.2em] text-tinta/35 lg:block">
           Secciones
         </span>
 
-        <div className="flex items-center gap-0 overflow-x-auto scrollbar-hide">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
           {navigation.map((item) => {
             const selected = isActive(item.label, item.href);
 
@@ -87,20 +87,13 @@ export default function Navbar({ active }: NavbarProps) {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`relative shrink-0 px-4 py-4 text-[10px] font-black uppercase tracking-[0.13em] transition-colors sm:px-5 ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.1em] transition sm:px-4 sm:text-[11px] ${
                   selected
-                    ? "bg-white/5 text-white"
-                    : "text-white/55 hover:bg-white/5 hover:text-white"
+                    ? "bg-rojo text-white shadow-sm shadow-red-600/20"
+                    : "text-tinta/55 hover:bg-humo hover:text-tinta"
                 }`}
               >
                 {item.label}
-
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 bottom-0 h-[3px] transition-colors ${
-                    selected ? "bg-oro" : "bg-transparent"
-                  }`}
-                />
               </Link>
             );
           })}
