@@ -13,7 +13,7 @@ const navigation = [
     href: "/",
   },
   {
-    label: "",
+    label: "Noticias Locales",
     href: "/noticias?categoria=Noticias%20Locales",
   },
   {
@@ -64,22 +64,21 @@ export default function Navbar({ active }: NavbarProps) {
     }
 
     if (href.startsWith("/noticias?categoria=")) {
-      const category = decodeURIComponent(
-        href.split("categoria=")[1] || ""
-      );
+      const category = decodeURIComponent(href.split("categoria=")[1] || "");
 
-      return (
-        pathname === "/noticias" &&
-        searchParams.get("categoria") === category
-      );
+      return pathname === "/noticias" && searchParams.get("categoria") === category;
     }
 
     return pathname === href;
   }
 
   return (
-    <nav className="border-y border-gray-200 bg-white">
-      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-8">
+    <nav className="border-b-2 border-tinta bg-tinta text-white">
+      <div className="mx-auto flex max-w-[1500px] items-stretch px-4 sm:px-6 lg:px-8">
+        <span className="hidden shrink-0 items-center border-r border-white/15 pr-5 text-[9px] font-black uppercase tracking-[0.24em] text-white/40 lg:flex">
+          Secciones
+        </span>
+
         <div className="flex items-center gap-0 overflow-x-auto scrollbar-hide">
           {navigation.map((item) => {
             const selected = isActive(item.label, item.href);
@@ -88,17 +87,20 @@ export default function Navbar({ active }: NavbarProps) {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`relative shrink-0 px-4 py-4 text-[10px] font-black uppercase tracking-[0.12em] transition-colors sm:px-5 ${
+                className={`relative shrink-0 px-4 py-4 text-[10px] font-black uppercase tracking-[0.13em] transition-colors sm:px-5 ${
                   selected
-                    ? "text-red-600"
-                    : "text-gray-600 hover:text-gray-950"
+                    ? "bg-white/5 text-white"
+                    : "text-white/55 hover:bg-white/5 hover:text-white"
                 }`}
               >
                 {item.label}
 
-                {selected && (
-                  <span className="absolute inset-x-4 bottom-0 h-0.5 bg-red-600 sm:inset-x-5" />
-                )}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 bottom-0 h-[3px] transition-colors ${
+                    selected ? "bg-oro" : "bg-transparent"
+                  }`}
+                />
               </Link>
             );
           })}

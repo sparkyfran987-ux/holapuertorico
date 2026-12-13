@@ -65,7 +65,7 @@ export default async function NoticiasPage({
     news.find((article) => article.breaking) ?? null;
 
   return (
-    <div className="min-h-screen bg-white text-gray-950">
+    <div className="min-h-screen bg-marfil text-tinta">
       <Header />
 
       <Navbar active="Noticias" />
@@ -89,8 +89,8 @@ export default async function NoticiasPage({
 
         {/* ENCABEZADO */}
         <section className="mx-auto max-w-[1500px] px-4 pb-6 pt-10 sm:px-6 lg:px-8">
-          <div className="border-b border-gray-200 pb-7">
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-red-600">
+          <div className="border-b border-tinta/10 pb-7">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-rojo">
               Hola Puerto Rico+
             </p>
 
@@ -98,7 +98,7 @@ export default async function NoticiasPage({
               Noticias
             </h1>
 
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-500 sm:text-base">
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-tinta/55 sm:text-base">
               Más contenido • Más Puerto Rico • Siempre contigo
             </p>
           </div>
@@ -106,8 +106,8 @@ export default async function NoticiasPage({
 
         {/* CATEGORÍAS */}
         <section className="mx-auto max-w-[1500px] px-4 pb-10 sm:px-6 lg:px-8">
-          <div className="border-b border-gray-200 pb-4">
-            <p className="mb-4 text-[9px] font-black uppercase tracking-[0.18em] text-gray-400">
+          <div className="border-b border-tinta/10 pb-4">
+            <p className="mb-4 text-[9px] font-black uppercase tracking-[0.18em] text-tinta/40">
               Explora por categoría
             </p>
 
@@ -116,8 +116,8 @@ export default async function NoticiasPage({
                 href="/noticias"
                 className={`border px-4 py-2 text-[10px] font-black uppercase tracking-[0.12em] transition-colors ${
                   !activeCategory
-                    ? "border-red-600 bg-red-600 text-white"
-                    : "border-gray-200 bg-white text-gray-500 hover:border-red-600 hover:text-red-600"
+                    ? "border-rojo bg-rojo text-white"
+                    : "border-tinta/10 bg-white text-tinta/55 hover:border-rojo hover:text-rojo"
                 }`}
               >
                 Todas
@@ -134,8 +134,8 @@ export default async function NoticiasPage({
                     )}`}
                     className={`border px-4 py-2 text-[10px] font-black uppercase tracking-[0.12em] transition-colors ${
                       isActive
-                        ? "border-red-600 bg-red-600 text-white"
-                        : "border-gray-200 bg-white text-gray-500 hover:border-red-600 hover:text-red-600"
+                        ? "border-rojo bg-rojo text-white"
+                        : "border-tinta/10 bg-white text-tinta/55 hover:border-rojo hover:text-rojo"
                     }`}
                   >
                     {category}
@@ -149,8 +149,8 @@ export default async function NoticiasPage({
         {/* LISTADO DE NOTICIAS */}
         <section className="mx-auto max-w-[1500px] px-4 pb-16 sm:px-6 lg:px-8">
           {news.length === 0 ? (
-            <div className="border-y border-gray-200 py-20 text-center">
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gray-400">
+            <div className="border-y border-tinta/10 py-20 text-center">
+              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-tinta/40">
                 {activeCategory
                   ? `Sin noticias en ${activeCategory}`
                   : "No hay noticias publicadas"}
@@ -160,7 +160,7 @@ export default async function NoticiasPage({
                 Todavía no hay contenido
               </h2>
 
-              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-gray-500">
+              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-tinta/55">
                 Las noticias publicadas desde el administrador aparecerán
                 automáticamente aquí.
               </p>
@@ -168,7 +168,7 @@ export default async function NoticiasPage({
               {activeCategory && (
                 <Link
                   href="/noticias"
-                  className="mt-6 inline-flex border border-gray-950 bg-gray-950 px-5 py-3 text-[10px] font-black uppercase tracking-[0.14em] text-white transition-colors hover:border-red-600 hover:bg-red-600"
+                  className="mt-6 inline-flex border border-tinta bg-tinta px-5 py-3 text-[10px] font-black uppercase tracking-[0.14em] text-white transition-colors hover:border-rojo hover:bg-rojo"
                 >
                   Ver todas las noticias
                 </Link>
@@ -176,9 +176,9 @@ export default async function NoticiasPage({
             </div>
           ) : (
             <>
-              <div className="mb-8 flex items-end justify-between border-b border-gray-200 pb-4">
+              <div className="mb-8 flex items-end justify-between border-b border-tinta/10 pb-4">
                 <div>
-                  <p className="text-[9px] font-black uppercase tracking-[0.18em] text-red-600">
+                  <p className="text-[9px] font-black uppercase tracking-[0.18em] text-rojo">
                     {activeCategory
                       ? activeCategory
                       : "Actualidad"}
@@ -191,7 +191,7 @@ export default async function NoticiasPage({
                   </h2>
                 </div>
 
-                <span className="text-[10px] font-bold text-gray-400">
+                <span className="text-[10px] font-bold text-tinta/40">
                   {news.length}{" "}
                   {news.length === 1 ? "noticia" : "noticias"}
                 </span>
