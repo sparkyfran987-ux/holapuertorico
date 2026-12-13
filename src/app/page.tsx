@@ -79,15 +79,16 @@ export default async function HomePage() {
           <div className="mx-auto max-w-[1100px] px-5 py-16 sm:px-8 lg:py-20">
             <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-black/5 bg-humo px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-tinta/50">
-                  Contacto
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-8 bg-[#bf0a30]" />
+                  <span className="h-2 w-5 bg-[#002868]" />
+                </div>
 
-                <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-tinta sm:text-4xl">
+                <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-4xl">
                   Hablemos
                 </h2>
 
-                <p className="mt-4 max-w-md text-sm leading-7 text-tinta/55">
+                <p className="mt-4 max-w-md text-sm leading-7 text-gray-600">
                   Publicidad, colaboraciones o cualquier pregunta sobre
                   Hola Puerto Rico. Estamos para ayudarte.
                 </p>
@@ -96,26 +97,26 @@ export default async function HomePage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <a
                   href="mailto:luis@medianaranja.agency"
-                  className="group rounded-2xl border border-black/5 bg-humo p-6 transition hover:-translate-y-1 hover:bg-white hover:shadow-lg"
+                  className="rounded-2xl border border-gray-200 bg-[#f6f8fc] p-6 transition hover:-translate-y-0.5 hover:border-[#bf0a30] hover:bg-white hover:shadow-lg"
                 >
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-tinta/35">
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">
                     Correo
                   </p>
 
-                  <p className="mt-3 break-all text-sm font-black text-tinta transition group-hover:text-rojo">
+                  <p className="mt-3 break-all text-sm font-black text-[#071428]">
                     luis@medianaranja.agency
                   </p>
                 </a>
 
                 <a
                   href="tel:+19395399979"
-                  className="group rounded-2xl border border-black/5 bg-humo p-6 transition hover:-translate-y-1 hover:bg-white hover:shadow-lg"
+                  className="rounded-2xl border border-gray-200 bg-[#f6f8fc] p-6 transition hover:-translate-y-0.5 hover:border-[#002868] hover:bg-white hover:shadow-lg"
                 >
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-tinta/35">
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">
                     Teléfono
                   </p>
 
-                  <p className="mt-3 text-lg font-black text-tinta transition group-hover:text-azul">
+                  <p className="mt-3 text-lg font-black text-[#071428]">
                     (939) 539-9979
                   </p>
                 </a>

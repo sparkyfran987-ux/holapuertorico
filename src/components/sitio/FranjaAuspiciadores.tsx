@@ -22,33 +22,31 @@ export default async function FranjaAuspiciadores() {
   }
 
   return (
-    <section className="border-y border-black/5 bg-white py-12">
+    <section className="border-y border-gray-200 bg-[#f6f8fc] py-14">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-        <div className="mb-7 flex items-end justify-between gap-4">
+        <div className="mb-8 flex items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-rojo">
+            <p className="text-[11px] font-black uppercase tracking-[0.24em] text-[#bf0a30]">
               Auspiciadores
             </p>
 
-            <h2 className="mt-2 text-xl font-black tracking-[-0.02em] text-tinta sm:text-2xl">
+            <h2 className="mt-2 text-2xl font-black tracking-[-0.03em] text-[#071428]">
               Quienes hacen esto posible
             </h2>
           </div>
 
-          <span className="hidden text-[9px] font-bold uppercase tracking-[0.18em] text-tinta/25 sm:block">
-            Hola Puerto Rico+
-          </span>
+          <div className="hidden h-px flex-1 bg-gray-200 sm:block" />
         </div>
 
-        <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-3 lg:gap-5">
+        <div className="grid grid-cols-2 items-start gap-5 sm:grid-cols-3 lg:gap-6">
           {sponsors.map((sponsor) => {
             const content = (
-              <div className="group mx-auto flex aspect-square w-full max-w-[320px] items-center justify-center overflow-hidden rounded-2xl border border-black/5 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-22px_rgba(10,16,32,0.35)] sm:p-5">
+              <div className="group mx-auto flex aspect-square w-full max-w-[320px] items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#002868]/30 hover:shadow-lg sm:p-5">
                 <img
                   src={sponsor.image_url}
                   alt={sponsor.name}
                   loading="lazy"
-                  className="h-full w-full object-contain opacity-90 grayscale-[35%] transition duration-300 group-hover:scale-[1.03] group-hover:opacity-100 group-hover:grayscale-0"
+                  className="h-full w-full object-contain transition duration-200 group-hover:scale-[1.04]"
                 />
               </div>
             );

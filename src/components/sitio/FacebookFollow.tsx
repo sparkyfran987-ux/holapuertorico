@@ -41,10 +41,10 @@ const socialNetworks = [
 
 export default function FacebookFollow() {
   return (
-    <section className="relative overflow-hidden bg-tinta py-20 text-white sm:py-24">
+    <section className="relative overflow-hidden bg-[#071428] py-20 text-white sm:py-24">
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#d21f2c] via-white to-[#1877F2]"
+        className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#bf0a30] via-white to-[#1877F2]"
       />
 
       <div
@@ -54,7 +54,7 @@ export default function FacebookFollow() {
 
       <div
         aria-hidden="true"
-        className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-[#d21f2c]/25 blur-3xl"
+        className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-[#bf0a30]/20 blur-3xl"
       />
 
       <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8">

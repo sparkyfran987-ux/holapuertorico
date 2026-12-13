@@ -64,22 +64,23 @@ export default function Navbar({ active }: NavbarProps) {
     }
 
     if (href.startsWith("/noticias?categoria=")) {
-      const category = decodeURIComponent(href.split("categoria=")[1] || "");
+      const category = decodeURIComponent(
+        href.split("categoria=")[1] || ""
+      );
 
-      return pathname === "/noticias" && searchParams.get("categoria") === category;
+      return (
+        pathname === "/noticias" &&
+        searchParams.get("categoria") === category
+      );
     }
 
     return pathname === href;
   }
 
   return (
-    <nav className="border-b border-black/5 bg-white">
-      <div className="mx-auto flex max-w-[1500px] items-center gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
-        <span className="hidden shrink-0 pr-1 text-[9px] font-bold uppercase tracking-[0.2em] text-azul/50 lg:block">
-          Secciones
-        </span>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
+    <nav className="border-y border-gray-200 bg-white">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-0 overflow-x-auto scrollbar-hide">
           {navigation.map((item) => {
             const selected = isActive(item.label, item.href);
 
@@ -87,13 +88,17 @@ export default function Navbar({ active }: NavbarProps) {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.1em] transition sm:px-4 sm:text-[11px] ${
+                className={`relative shrink-0 px-4 py-4 text-[10px] font-black uppercase tracking-[0.12em] transition-colors sm:px-5 ${
                   selected
-                    ? "bg-azul text-white shadow-sm shadow-blue-900/20"
-                    : "text-tinta/55 hover:bg-humo hover:text-tinta"
+                    ? "text-red-600"
+                    : "text-gray-600 hover:text-gray-950"
                 }`}
               >
                 {item.label}
+
+                {selected && (
+                  <span className="absolute inset-x-4 bottom-0 h-0.5 bg-red-600 sm:inset-x-5" />
+                )}
               </Link>
             );
           })}

@@ -21,8 +21,8 @@ const socialLinks = [
 
 export default function Header() {
   return (
-    <header id="inicio" className="bg-white">
-      <div className="mx-auto flex min-h-[92px] max-w-[1500px] items-center justify-between gap-5 px-5 lg:px-8">
+    <header className="bg-white">
+      <div className="mx-auto flex min-h-[92px] max-w-[1500px] items-center justify-between gap-6 px-5 lg:px-8">
         {/* Logo */}
         <Link
           href="/"
@@ -32,20 +32,20 @@ export default function Header() {
           <Image
             src="/logo.png"
             alt="Hola Puerto Rico+"
-            width={280}
-            height={92}
+            width={260}
+            height={86}
             priority
-            className="h-auto w-[165px] sm:w-[205px] lg:w-[235px]"
+            className="h-auto w-[175px] sm:w-[210px] lg:w-[235px]"
           />
         </Link>
 
         {/* Identidad */}
-        <div className="hidden flex-1 flex-col items-center text-center md:flex">
-          <p className="text-[13px] font-bold tracking-wide text-tinta/70">
+        <div className="hidden flex-1 text-center lg:block">
+          <p className="whitespace-nowrap text-[13px] font-semibold tracking-wide text-gray-700">
             Más contenido • Más Puerto Rico • Siempre contigo
           </p>
 
-          <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-azul">
+          <p className="mt-1 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.18em] text-gray-400">
             Aquí siempre es buena noticia
           </p>
         </div>
@@ -54,12 +54,12 @@ export default function Header() {
         <div className="flex shrink-0 items-center gap-3 sm:gap-4">
           <Link
             href="/editorial"
-            className="rounded-full bg-azul px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-rojo sm:px-5 sm:text-[11px]"
+            className="rounded-full bg-[#071428] px-4 py-2 text-[10px] font-black uppercase tracking-[0.12em] text-white transition hover:bg-[#bf0a30] sm:px-5 sm:text-[11px]"
           >
             Editorial
           </Link>
 
-          <div className="hidden items-center gap-1.5 sm:flex">
+          <div className="hidden items-center gap-1 sm:flex">
             {socialLinks.map((social) => (
               <a
                 key={social.label}
@@ -68,13 +68,13 @@ export default function Header() {
                 rel="noopener noreferrer"
                 aria-label={social.label}
                 title={social.label}
-                className="grid h-9 w-9 place-items-center rounded-full text-tinta/45 transition hover:bg-azul/5 hover:text-azul"
+                className="grid h-8 w-8 place-items-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-[#071428] sm:h-9 sm:w-9"
               >
                 <svg
                   viewBox="0 0 24 24"
                   fill="currentColor"
                   aria-hidden="true"
-                  className="h-[18px] w-[18px]"
+                  className="h-4 w-4 sm:h-[18px] sm:w-[18px]"
                 >
                   <path d={social.path} />
                 </svg>
@@ -83,8 +83,6 @@ export default function Header() {
           </div>
         </div>
       </div>
-
-      <div aria-hidden="true" className="h-1 w-full bg-gradient-to-r from-[#d21f2c] via-[#f1f5fb] to-[#0d2f6b]" />
     </header>
   );
 }

@@ -65,7 +65,7 @@ export default async function NoticiasPage({
     news.find((article) => article.breaking) ?? null;
 
   return (
-    <div className="min-h-screen bg-white text-tinta">
+    <div className="min-h-screen bg-white text-gray-950">
       <Header />
 
       <Navbar active="Noticias" />
@@ -89,17 +89,16 @@ export default async function NoticiasPage({
 
         {/* ENCABEZADO */}
         <section className="mx-auto max-w-[1500px] px-4 pb-6 pt-10 sm:px-6 lg:px-8">
-          <div className="border-b border-black/5 pb-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-black/5 bg-humo px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-rojo">
-              <span className="h-1.5 w-1.5 rounded-full bg-rojo" />
+          <div className="border-b border-gray-200 pb-7">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-red-600">
               Hola Puerto Rico+
-            </span>
+            </p>
 
-            <h1 className="mt-4 text-4xl font-black tracking-[-0.045em] text-tinta sm:text-5xl lg:text-6xl">
+            <h1 className="mt-2 text-4xl font-black tracking-[-0.045em] sm:text-5xl lg:text-6xl">
               Noticias
             </h1>
 
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-tinta/50 sm:text-base">
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-500 sm:text-base">
               Más contenido • Más Puerto Rico • Siempre contigo
             </p>
           </div>
@@ -107,18 +106,18 @@ export default async function NoticiasPage({
 
         {/* CATEGORÍAS */}
         <section className="mx-auto max-w-[1500px] px-4 pb-10 sm:px-6 lg:px-8">
-          <div className="border-b border-black/5 pb-5">
-            <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-tinta/35">
+          <div className="border-b border-gray-200 pb-4">
+            <p className="mb-4 text-[9px] font-black uppercase tracking-[0.18em] text-gray-400">
               Explora por categoría
             </p>
 
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/noticias"
-                className={`rounded-full px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.1em] transition ${
+                className={`border px-4 py-2 text-[10px] font-black uppercase tracking-[0.12em] transition-colors ${
                   !activeCategory
-                    ? "bg-rojo text-white shadow-sm shadow-red-600/20"
-                    : "bg-humo text-tinta/55 hover:bg-white hover:text-tinta hover:shadow-sm"
+                    ? "border-red-600 bg-red-600 text-white"
+                    : "border-gray-200 bg-white text-gray-500 hover:border-red-600 hover:text-red-600"
                 }`}
               >
                 Todas
@@ -133,10 +132,10 @@ export default async function NoticiasPage({
                     href={`/noticias?categoria=${encodeURIComponent(
                       category
                     )}`}
-                    className={`rounded-full px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.1em] transition ${
+                    className={`border px-4 py-2 text-[10px] font-black uppercase tracking-[0.12em] transition-colors ${
                       isActive
-                        ? "bg-rojo text-white shadow-sm shadow-red-600/20"
-                        : "bg-humo text-tinta/55 hover:bg-white hover:text-tinta hover:shadow-sm"
+                        ? "border-red-600 bg-red-600 text-white"
+                        : "border-gray-200 bg-white text-gray-500 hover:border-red-600 hover:text-red-600"
                     }`}
                   >
                     {category}
@@ -150,18 +149,18 @@ export default async function NoticiasPage({
         {/* LISTADO DE NOTICIAS */}
         <section className="mx-auto max-w-[1500px] px-4 pb-16 sm:px-6 lg:px-8">
           {news.length === 0 ? (
-            <div className="rounded-3xl border border-black/5 bg-humo py-20 text-center">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tinta/35">
+            <div className="border-y border-gray-200 py-20 text-center">
+              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gray-400">
                 {activeCategory
                   ? `Sin noticias en ${activeCategory}`
                   : "No hay noticias publicadas"}
               </p>
 
-              <h2 className="mt-3 text-2xl font-black tracking-[-0.03em] text-tinta">
+              <h2 className="mt-3 text-2xl font-black tracking-[-0.03em]">
                 Todavía no hay contenido
               </h2>
 
-              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-tinta/50">
+              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-gray-500">
                 Las noticias publicadas desde el administrador aparecerán
                 automáticamente aquí.
               </p>
@@ -169,7 +168,7 @@ export default async function NoticiasPage({
               {activeCategory && (
                 <Link
                   href="/noticias"
-                  className="mt-6 inline-flex rounded-full bg-tinta px-5 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-rojo"
+                  className="mt-6 inline-flex border border-gray-950 bg-gray-950 px-5 py-3 text-[10px] font-black uppercase tracking-[0.14em] text-white transition-colors hover:border-red-600 hover:bg-red-600"
                 >
                   Ver todas las noticias
                 </Link>
@@ -177,22 +176,22 @@ export default async function NoticiasPage({
             </div>
           ) : (
             <>
-              <div className="mb-8 flex items-end justify-between border-b border-black/5 pb-4">
+              <div className="mb-8 flex items-end justify-between border-b border-gray-200 pb-4">
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-rojo">
+                  <p className="text-[9px] font-black uppercase tracking-[0.18em] text-red-600">
                     {activeCategory
                       ? activeCategory
                       : "Actualidad"}
                   </p>
 
-                  <h2 className="mt-1 text-2xl font-black tracking-[-0.03em] text-tinta sm:text-3xl">
+                  <h2 className="mt-1 text-2xl font-black tracking-[-0.03em] sm:text-3xl">
                     {activeCategory
                       ? `Noticias de ${activeCategory}`
                       : "Últimas noticias"}
                   </h2>
                 </div>
 
-                <span className="text-[10px] font-bold text-tinta/35">
+                <span className="text-[10px] font-bold text-gray-400">
                   {news.length}{" "}
                   {news.length === 1 ? "noticia" : "noticias"}
                 </span>
