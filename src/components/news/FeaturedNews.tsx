@@ -1,4 +1,3 @@
-
 export default function FeaturedNews() {
   const editions = [
     {
@@ -216,7 +215,7 @@ export default function FeaturedNews() {
             {/* Reproductor de YouTube */}
             <div className="relative aspect-video w-full overflow-hidden rounded-[20px] bg-black">
               <iframe
-                src="https://www.youtube.com/embed/J50GbjMt6cY?si=oiupImL3F-yzZa_A"
+                src="https://www.youtube.com/embed?listType=playlist&list=UU1eYBIuG7c9ruG4TDgEHw4w"
                 title="Hola Puerto Rico TV - Canal oficial"
                 className="absolute inset-0 h-full w-full border-0"
                 loading="lazy"
