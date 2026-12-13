@@ -45,7 +45,7 @@ export default function BrandHero() {
             </span>
 
             <h1 className="mt-6 text-[clamp(2.8rem,7.4vw,5.6rem)] font-black leading-[0.92] tracking-[-0.05em]">
-              Hola,
+              Hola
               <span className="block bg-gradient-to-r from-[#ff7b88] via-[#ffd7dc] to-[#a9c7ff] bg-clip-text text-transparent">
                 Puerto Rico
               </span>
