@@ -1,5 +1,5 @@
-import NewsCard from "@/components/news/NewsCard";
-import type { NewsArticle } from "@/types/news";
+import NewsCard from "@/components/noticias/NewsCard";
+import type { NewsArticle } from "@/types/noticias";
 
 interface NewsGridProps {
   articles: NewsArticle[];

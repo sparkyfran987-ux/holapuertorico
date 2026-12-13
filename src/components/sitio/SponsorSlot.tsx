@@ -1,12 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
 
-import SponsorRotator from "@/components/site/SponsorRotator";
-import SponsorPlaceholder from "@/components/site/SponsorPlaceholder";
+import SponsorRotator from "@/components/sitio/SponsorRotator";
+import SponsorPlaceholder from "@/components/sitio/SponsorPlaceholder";
 
 interface SponsorSlotProps {
   position: string;
-  width: 1456 | 1024 | 320 | 160;
-  height: 180 | 1024 | 1200 | 600;
+  width: 1456 | 1024 | 320 | 160 | 1000;
+  height: 180 | 1024 | 1200 | 600 | 1000;
   className?: string;
 }
 

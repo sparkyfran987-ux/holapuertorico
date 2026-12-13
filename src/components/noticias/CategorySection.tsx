@@ -1,6 +1,6 @@
 import Link from "next/link";
-import NewsCard from "@/components/news/NewsCard";
-import type { NewsArticle } from "@/types/news";
+import NewsCard from "@/components/noticias/NewsCard";
+import type { NewsArticle } from "@/types/noticias";
 
 interface CategorySectionProps {
   title: string;

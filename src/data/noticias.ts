@@ -1,4 +1,4 @@
-import type { NewsArticle } from "@/types/news";
+import type { NewsArticle } from "@/types/noticias";
 
 export const news: NewsArticle[] = [
   {

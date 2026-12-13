@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function SponsorStrip() {
+export default async function FranjaAuspiciadores() {
   const supabase = await createClient();
 
   const { data: sponsors, error } = await supabase

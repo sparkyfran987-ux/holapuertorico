@@ -2,7 +2,7 @@
 import { createClient } from "@/lib/supabase/server";
 import SponsorCarousel, {
   type SponsorLogo,
-} from "@/components/site/SponsorCarousel";
+} from "@/components/sitio/SponsorCarousel";
 
 export default async function SponsorCarouselLoader() {
   const supabase = await createClient();

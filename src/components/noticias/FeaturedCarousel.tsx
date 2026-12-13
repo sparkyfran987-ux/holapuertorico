@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import type { NewsArticle } from "@/types/news";
+import type { NewsArticle } from "@/types/noticias";
 
 interface FeaturedCarouselProps {
   articles: NewsArticle[];

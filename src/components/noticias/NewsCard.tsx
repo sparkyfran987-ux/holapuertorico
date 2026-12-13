@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { NewsArticle } from "@/types/news";
+import type { NewsArticle } from "@/types/noticias";
 
 interface NewsCardProps {
   article: NewsArticle;

@@ -2,15 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import Header from "@/components/site/Header";
-import Navbar from "@/components/site/Navbar";
-import BreakingNews from "@/components/site/BreakingNews";
-import Footer from "@/components/site/Footer";
-import SponsorSlot from "@/components/site/SponsorSlot";
-import NewsCard from "@/components/news/NewsCard";
+import Header from "@/components/sitio/Header";
+import Navbar from "@/components/sitio/Navbar";
+import BreakingNews from "@/components/sitio/BreakingNews";
+import Footer from "@/components/sitio/Footer";
+import SponsorSlot from "@/components/sitio/SponsorSlot";
+import NewsCard from "@/components/noticias/NewsCard";
 
 import { createClient } from "@/lib/supabase/server";
-import type { NewsArticle } from "@/types/news";
+import type { NewsArticle } from "@/types/noticias";
 
 export const dynamic = "force-dynamic";
 

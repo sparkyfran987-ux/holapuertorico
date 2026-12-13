@@ -1,14 +1,14 @@
-import Header from "@/components/site/Header";
-import BreakingNews from "@/components/site/BreakingNews";
-import BrandHero from "@/components/site/BrandHero";
-import Footer from "@/components/site/Footer";
-import SponsorStrip from "@/components/SponsorStrip";
-import FeaturedNews from "@/components/news/FeaturedNews";
-import FacebookFollow from "@/components/site/FacebookFollow";
-import SponsorCarouselLoader from "@/components/site/SponsorCarouselLoader";
+import Header from "@/components/sitio/Header";
+import BreakingNews from "@/components/sitio/BreakingNews";
+import BrandHero from "@/components/sitio/BrandHero";
+import Footer from "@/components/sitio/Footer";
+import FranjaAuspiciadores from "@/components/sitio/FranjaAuspiciadores";
+import FeaturedNews from "@/components/noticias/FeaturedNews";
+import FacebookFollow from "@/components/sitio/FacebookFollow";
+import SponsorCarouselLoader from "@/components/sitio/SponsorCarouselLoader";
 
 import { createClient } from "@/lib/supabase/server";
-import type { NewsArticle } from "@/types/news";
+import type { NewsArticle } from "@/types/noticias";
 
 export const dynamic = "force-dynamic";
 
@@ -59,13 +59,6 @@ export default async function HomePage() {
 
       <SponsorCarouselLoader />
 
-{breakingNews && (
-  <BreakingNews
-    title={breakingNews.title}
-    slug={breakingNews.slug}
-  />
-)}
-
       {breakingNews && (
         <BreakingNews
           title={breakingNews.title}
@@ -78,7 +71,7 @@ export default async function HomePage() {
 
         <FeaturedNews />
 
-        <SponsorStrip />
+        <FranjaAuspiciadores />
 
         <FacebookFollow />
 
