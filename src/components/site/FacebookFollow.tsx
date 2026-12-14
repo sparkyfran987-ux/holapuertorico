@@ -2,7 +2,7 @@ const socialNetworks = [
   {
     name: "Facebook",
     description: "Noticias, publicaciones y lo que sucede en Puerto Rico.",
-    url: "https://www.facebook.com/holapr1/",
+    url: "https://www.facebook.com/holapuertoricotv",
     label: "Visitar Facebook",
     color: "#1877F2",
     icon: (
