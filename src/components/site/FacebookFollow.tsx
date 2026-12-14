@@ -14,7 +14,7 @@ const socialNetworks = [
   {
     name: "Instagram",
     description: "Contenido visual, momentos especiales y novedades.",
-    url: "https://www.instagram.com/holapuertorico1/",
+    url: "https://www.instagram.com/holapuertoricotv/",
     label: "Visitar Instagram",
     color: "#E4405F",
     icon: (
