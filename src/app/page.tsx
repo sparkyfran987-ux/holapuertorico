@@ -77,8 +77,6 @@ export default async function HomePage() {
 
         <FeaturedNews />
 
-        <SponsorStrip />
-
         <FacebookFollow />
 
         <section className="bg-white">
