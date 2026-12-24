@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -29,8 +28,13 @@ interface NoticiaRow {
   author: string;
   status: string;
   featured: boolean;
+  breaking: boolean;
   published_at: string | null;
   image_url: string | null;
+  excerpt: string | null;
+  content: string;
+  backlink: string | null;
+  facebook_url: string | null;
 }
 
 function adminUrl(params: Record<string, string>) {
@@ -59,6 +63,19 @@ function urlValida(valor: string) {
   }
 }
 
+function obtenerStoragePath(imageUrl: string | null) {
+  if (!imageUrl) return null;
+
+  const marker = `/storage/v1/object/public/${LA_BUENA_NOTICIA_BUCKET}/`;
+  const markerIndex = imageUrl.indexOf(marker);
+
+  if (markerIndex === -1) return null;
+
+  return decodeURIComponent(
+    imageUrl.slice(markerIndex + marker.length).split("?")[0] ?? ""
+  );
+}
+
 const allowedMimeTypes = [
   "image/png",
   "image/jpeg",
@@ -72,6 +89,48 @@ const extensionByMimeType: Record<string, string> = {
   "image/webp": "webp",
   "image/gif": "gif",
 };
+
+function validarImagen(file: File) {
+  if (!allowedMimeTypes.includes(file.type)) {
+    return "La imagen debe ser PNG, JPG, WEBP o GIF.";
+  }
+
+  if (file.size > 8 * 1024 * 1024) {
+    return "La imagen no puede superar los 8 MB.";
+  }
+
+  return null;
+}
+
+async function subirImagen(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  file: File,
+  folder: string
+) {
+  const extension = extensionByMimeType[file.type];
+  const filePath = `${folder}/${crypto.randomUUID()}.${extension}`;
+
+  const { error } = await supabase.storage
+    .from(LA_BUENA_NOTICIA_BUCKET)
+    .upload(filePath, file, {
+      contentType: file.type,
+      cacheControl: "3600",
+      upsert: false,
+    });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const { data } = supabase.storage
+    .from(LA_BUENA_NOTICIA_BUCKET)
+    .getPublicUrl(filePath);
+
+  return {
+    imageUrl: data.publicUrl,
+    filePath,
+  };
+}
 
 // CREAR NOTICIA
 async function crearNoticia(formData: FormData) {
@@ -118,21 +177,8 @@ async function crearNoticia(formData: FormData) {
   }
 
   if (imageFile) {
-    if (!allowedMimeTypes.includes(imageFile.type)) {
-      redirect(
-        adminUrl({
-          error: "La imagen debe ser PNG, JPG, WEBP o GIF.",
-        })
-      );
-    }
-
-    if (imageFile.size > 8 * 1024 * 1024) {
-      redirect(
-        adminUrl({
-          error: "La imagen principal no puede superar los 8 MB.",
-        })
-      );
-    }
+    const imageError = validarImagen(imageFile);
+    if (imageError) redirect(adminUrl({ error: imageError }));
   }
 
   const slug = generarSlug(title);
@@ -145,35 +191,25 @@ async function crearNoticia(formData: FormData) {
   let uploadedImagePath: string | null = null;
 
   if (imageFile) {
-    const extension = extensionByMimeType[imageFile.type];
-    const filePath = `la-buena-noticia/noticias/${crypto.randomUUID()}.${extension}`;
+    try {
+      const uploaded = await subirImagen(
+        supabase,
+        imageFile,
+        "la-buena-noticia/noticias"
+      );
 
-    const { error: uploadError } = await supabase.storage
-      .from(LA_BUENA_NOTICIA_BUCKET)
-      .upload(filePath, imageFile, {
-        contentType: imageFile.type,
-        cacheControl: "3600",
-        upsert: false,
-      });
-
-    if (uploadError) {
+      imageUrl = uploaded.imageUrl;
+      uploadedImagePath = uploaded.filePath;
+    } catch (error) {
       redirect(
         adminUrl({
-          error: `No se pudo subir la imagen principal: ${uploadError.message}`,
+          error: `No se pudo subir la imagen: ${
+            error instanceof Error ? error.message : "Error desconocido"
+          }`,
         })
       );
     }
-
-    const { data: publicData } = supabase.storage
-      .from(LA_BUENA_NOTICIA_BUCKET)
-      .getPublicUrl(filePath);
-
-    imageUrl = publicData.publicUrl;
-    uploadedImagePath = filePath;
   }
-
-  const publishedAt =
-    status === "published" ? new Date().toISOString() : null;
 
   const { error } = await supabase.from("la_buena_noticia").insert({
     title,
@@ -186,14 +222,12 @@ async function crearNoticia(formData: FormData) {
     status,
     featured,
     breaking,
-    published_at: publishedAt,
+    published_at: status === "published" ? new Date().toISOString() : null,
     content,
     facebook_url: facebookUrl || null,
   });
 
   if (error) {
-    console.error("Error creando noticia:", error);
-
     if (uploadedImagePath) {
       await supabase.storage
         .from(LA_BUENA_NOTICIA_BUCKET)
@@ -220,15 +254,11 @@ async function crearNoticia(formData: FormData) {
   revalidatePath(`/la-buena-noticia/${slug}`);
   revalidatePath("/admin/la-buena-noticia");
 
-  redirect(
-    adminUrl({
-      success: "La noticia se creó correctamente.",
-    })
-  );
+  redirect(adminUrl({ success: "La noticia se creó correctamente." }));
 }
 
-// EDITAR IMAGEN DE UNA NOTICIA EXISTENTE
-async function editarImagenNoticia(formData: FormData) {
+// EDITAR TODOS LOS DATOS DE UNA NOTICIA
+async function actualizarNoticia(formData: FormData) {
   "use server";
 
   await requireAdmin();
@@ -236,116 +266,167 @@ async function editarImagenNoticia(formData: FormData) {
   const supabase = await createClient();
 
   const id = String(formData.get("id") ?? "").trim();
-  const image = formData.get("image_file");
+  const title = String(formData.get("title") ?? "").trim();
+  const category = String(formData.get("category") ?? "").trim();
+  const author = String(formData.get("author") ?? "").trim();
+  const excerpt = String(formData.get("excerpt") ?? "").trim();
+  const content = String(formData.get("content") ?? "").trim();
+  const backlink = String(formData.get("backlink") ?? "").trim();
+  const facebookUrl = String(formData.get("facebook_url") ?? "").trim();
 
+  const status = String(formData.get("status") ?? "draft");
+  const featured = formData.get("featured") === "on";
+  const breaking = formData.get("breaking") === "on";
+
+  const image = formData.get("image_file");
   const imageFile =
     image instanceof File && image.size > 0 ? image : null;
 
-  if (!id || !imageFile) {
+  if (!id || !title || !category || !author || !content) {
     redirect(
       adminUrl({
-        error: "Selecciona una imagen para actualizar la noticia.",
+        error: "Completa el título, la categoría, el autor y el contenido.",
       })
     );
   }
 
-  if (!allowedMimeTypes.includes(imageFile.type)) {
+  if (!["published", "draft"].includes(status)) {
+    redirect(adminUrl({ error: "El estado seleccionado no es válido." }));
+  }
+
+  if (!urlValida(backlink) || !urlValida(facebookUrl)) {
     redirect(
       adminUrl({
-        error: "La imagen debe ser PNG, JPG, WEBP o GIF.",
+        error: "Verifica los enlaces. Deben comenzar con https:// o http://.",
       })
     );
   }
 
-  if (imageFile.size > 8 * 1024 * 1024) {
-    redirect(
-      adminUrl({
-        error: "La imagen no puede superar los 8 MB.",
-      })
-    );
+  if (imageFile) {
+    const imageError = validarImagen(imageFile);
+    if (imageError) redirect(adminUrl({ error: imageError }));
+  }
+
+  const slug = generarSlug(title);
+
+  if (!slug) {
+    redirect(adminUrl({ error: "No se pudo generar el enlace de la noticia." }));
   }
 
   const { data: noticia, error: noticiaError } = await supabase
     .from("la_buena_noticia")
-    .select("id, slug, image_url")
+    .select("id, slug, image_url, published_at")
     .eq("id", id)
     .maybeSingle();
 
   if (noticiaError || !noticia) {
+    redirect(adminUrl({ error: "No se encontró la noticia que deseas editar." }));
+  }
+
+  const { data: slugExistente, error: slugError } = await supabase
+    .from("la_buena_noticia")
+    .select("id")
+    .eq("slug", slug)
+    .neq("id", id)
+    .maybeSingle();
+
+  if (slugError) {
     redirect(
       adminUrl({
-        error: "No se pudo encontrar la noticia seleccionada.",
+        error: `No se pudo comprobar el enlace: ${slugError.message}`,
       })
     );
   }
 
-  const extension = extensionByMimeType[imageFile.type];
-  const filePath = `la-buena-noticia/noticias/${crypto.randomUUID()}.${extension}`;
-
-  const { error: uploadError } = await supabase.storage
-    .from(LA_BUENA_NOTICIA_BUCKET)
-    .upload(filePath, imageFile, {
-      contentType: imageFile.type,
-      cacheControl: "3600",
-      upsert: false,
-    });
-
-  if (uploadError) {
+  if (slugExistente) {
     redirect(
       adminUrl({
-        error: `No se pudo subir la nueva imagen: ${uploadError.message}`,
+        error: "Ya existe otra noticia con ese título o enlace. Modifica el título.",
       })
     );
   }
 
-  const { data: publicData } = supabase.storage
-    .from(LA_BUENA_NOTICIA_BUCKET)
-    .getPublicUrl(filePath);
+  let newImageUrl = noticia.image_url;
+  let uploadedImagePath: string | null = null;
 
-  const newImageUrl = publicData.publicUrl;
+  if (imageFile) {
+    try {
+      const uploaded = await subirImagen(
+        supabase,
+        imageFile,
+        "la-buena-noticia/noticias"
+      );
+
+      newImageUrl = uploaded.imageUrl;
+      uploadedImagePath = uploaded.filePath;
+    } catch (error) {
+      redirect(
+        adminUrl({
+          error: `No se pudo subir la nueva imagen: ${
+            error instanceof Error ? error.message : "Error desconocido"
+          }`,
+        })
+      );
+    }
+  }
+
+  const publishedAt =
+    status === "published"
+      ? noticia.published_at ?? new Date().toISOString()
+      : null;
 
   const { error: updateError } = await supabase
     .from("la_buena_noticia")
     .update({
+      title,
+      slug,
+      category,
+      author,
+      excerpt: excerpt || null,
+      content,
+      backlink: backlink || null,
+      facebook_url: facebookUrl || null,
       image_url: newImageUrl,
+      status,
+      featured,
+      breaking,
+      published_at: publishedAt,
     })
     .eq("id", id);
 
   if (updateError) {
-    await supabase.storage
-      .from(LA_BUENA_NOTICIA_BUCKET)
-      .remove([filePath]);
+    if (uploadedImagePath) {
+      await supabase.storage
+        .from(LA_BUENA_NOTICIA_BUCKET)
+        .remove([uploadedImagePath]);
+    }
+
+    if (updateError.code === "23505") {
+      redirect(
+        adminUrl({
+          error: "Ya existe otra noticia con ese enlace. Modifica el título.",
+        })
+      );
+    }
 
     redirect(
       adminUrl({
-        error: `No se pudo actualizar la imagen: ${updateError.message}`,
+        error: `No se pudieron guardar los cambios: ${updateError.message}`,
       })
     );
   }
 
-  // Eliminar la imagen anterior después de guardar la nueva.
-  if (noticia.image_url) {
-    const marker = `/storage/v1/object/public/${LA_BUENA_NOTICIA_BUCKET}/`;
-    const markerIndex = noticia.image_url.indexOf(marker);
+  // Eliminar la imagen anterior únicamente después de guardar la nueva.
+  if (imageFile && noticia.image_url) {
+    const oldPath = obtenerStoragePath(noticia.image_url);
 
-    if (markerIndex !== -1) {
-      const oldPath = decodeURIComponent(
-        noticia.image_url
-          .slice(markerIndex + marker.length)
-          .split("?")[0] ?? ""
-      );
+    if (oldPath) {
+      const { error: removeError } = await supabase.storage
+        .from(LA_BUENA_NOTICIA_BUCKET)
+        .remove([oldPath]);
 
-      if (oldPath) {
-        const { error: removeError } = await supabase.storage
-          .from(LA_BUENA_NOTICIA_BUCKET)
-          .remove([oldPath]);
-
-        if (removeError) {
-          console.error(
-            "No se pudo eliminar la imagen anterior:",
-            removeError
-          );
-        }
+      if (removeError) {
+        console.error("No se pudo eliminar la imagen anterior:", removeError);
       }
     }
   }
@@ -353,11 +434,12 @@ async function editarImagenNoticia(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/la-buena-noticia");
   revalidatePath(`/la-buena-noticia/${noticia.slug}`);
+  revalidatePath(`/la-buena-noticia/${slug}`);
   revalidatePath("/admin/la-buena-noticia");
 
   redirect(
     adminUrl({
-      success: "La imagen de la noticia se actualizó correctamente.",
+      success: "La publicación se actualizó correctamente.",
     })
   );
 }
@@ -387,13 +469,8 @@ async function guardarPatrocinador(formData: FormData) {
     image instanceof File && image.size > 0 ? image : null;
 
   if (imageFile) {
-    if (!allowedMimeTypes.includes(imageFile.type)) {
-      redirect(adminUrl({ error: "El logo debe ser PNG, JPG, WEBP o GIF." }));
-    }
-
-    if (imageFile.size > 8 * 1024 * 1024) {
-      redirect(adminUrl({ error: "El logo no puede superar los 8 MB." }));
-    }
+    const imageError = validarImagen(imageFile);
+    if (imageError) redirect(adminUrl({ error: imageError }));
   }
 
   const { data: existingData, error: existingError } = await supabase
@@ -419,35 +496,27 @@ async function guardarPatrocinador(formData: FormData) {
   }
 
   let imageUrl = existing?.image_url ?? "";
-
   let uploadedSponsorPath: string | null = null;
 
   if (imageFile) {
-    const extension = extensionByMimeType[imageFile.type] ?? "png";
-    const filePath = `la-buena-noticia/${crypto.randomUUID()}.${extension}`;
+    try {
+      const uploaded = await subirImagen(
+        supabase,
+        imageFile,
+        "la-buena-noticia"
+      );
 
-    const { error: uploadError } = await supabase.storage
-      .from(LA_BUENA_NOTICIA_BUCKET)
-      .upload(filePath, imageFile, {
-        contentType: imageFile.type,
-        cacheControl: "3600",
-        upsert: false,
-      });
-
-    if (uploadError) {
+      imageUrl = uploaded.imageUrl;
+      uploadedSponsorPath = uploaded.filePath;
+    } catch (error) {
       redirect(
         adminUrl({
-          error: `No se pudo subir el logo: ${uploadError.message}`,
+          error: `No se pudo subir el logo: ${
+            error instanceof Error ? error.message : "Error desconocido"
+          }`,
         })
       );
     }
-
-    const { data: publicData } = supabase.storage
-      .from(LA_BUENA_NOTICIA_BUCKET)
-      .getPublicUrl(filePath);
-
-    imageUrl = publicData.publicUrl;
-    uploadedSponsorPath = filePath;
   }
 
   if (!imageUrl) {
@@ -506,24 +575,15 @@ async function guardarPatrocinador(formData: FormData) {
   }
 
   if (imageFile && existing?.image_url) {
-    const marker = `/storage/v1/object/public/${LA_BUENA_NOTICIA_BUCKET}/`;
-    const markerIndex = existing.image_url.indexOf(marker);
+    const oldPath = obtenerStoragePath(existing.image_url);
 
-    if (markerIndex !== -1) {
-      const oldPath = decodeURIComponent(
-        existing.image_url
-          .slice(markerIndex + marker.length)
-          .split("?")[0] ?? ""
-      );
+    if (oldPath) {
+      const { error: removeError } = await supabase.storage
+        .from(LA_BUENA_NOTICIA_BUCKET)
+        .remove([oldPath]);
 
-      if (oldPath) {
-        const { error: removeError } = await supabase.storage
-          .from(LA_BUENA_NOTICIA_BUCKET)
-          .remove([oldPath]);
-
-        if (removeError) {
-          console.error("No se pudo eliminar el logo anterior:", removeError);
-        }
+      if (removeError) {
+        console.error("No se pudo eliminar el logo anterior:", removeError);
       }
     }
   }
@@ -570,7 +630,7 @@ export default async function LaBuenaNoticiaAdminPage({
     supabase
       .from("la_buena_noticia")
       .select(
-        "id, title, slug, category, author, status, featured, published_at, image_url"
+        "id, title, slug, category, author, status, featured, breaking, published_at, image_url, excerpt, content, backlink, facebook_url"
       )
       .order("created_at", { ascending: false })
       .limit(50),
@@ -650,16 +710,16 @@ export default async function LaBuenaNoticiaAdminPage({
             </p>
           </div>
 
-          <form action={crearNoticia} className="space-y-6 p-6 sm:p-8">
+          <form
+            action={crearNoticia}
+            encType="multipart/form-data"
+            className="space-y-6 p-6 sm:p-8"
+          >
             <div className="grid gap-5 md:grid-cols-2">
               <div className="md:col-span-2">
-                <label
-                  htmlFor="title"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="title" className="mb-2 block text-sm font-semibold">
                   Título de la noticia *
                 </label>
-
                 <input
                   id="title"
                   name="title"
@@ -671,13 +731,9 @@ export default async function LaBuenaNoticiaAdminPage({
               </div>
 
               <div>
-                <label
-                  htmlFor="category"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="category" className="mb-2 block text-sm font-semibold">
                   Categoría *
                 </label>
-
                 <input
                   id="category"
                   name="category"
@@ -689,13 +745,9 @@ export default async function LaBuenaNoticiaAdminPage({
               </div>
 
               <div>
-                <label
-                  htmlFor="author"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="author" className="mb-2 block text-sm font-semibold">
                   Autor *
                 </label>
-
                 <input
                   id="author"
                   name="author"
@@ -707,13 +759,9 @@ export default async function LaBuenaNoticiaAdminPage({
               </div>
 
               <div className="md:col-span-2">
-                <label
-                  htmlFor="excerpt"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="excerpt" className="mb-2 block text-sm font-semibold">
                   Resumen de la noticia
                 </label>
-
                 <textarea
                   id="excerpt"
                   name="excerpt"
@@ -724,15 +772,10 @@ export default async function LaBuenaNoticiaAdminPage({
                 />
               </div>
 
-              {/* IMAGEN PRINCIPAL */}
               <div className="md:col-span-2">
-                <label
-                  htmlFor="image_file"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="image_file" className="mb-2 block text-sm font-semibold">
                   Imagen principal de la noticia
                 </label>
-
                 <input
                   id="image_file"
                   name="image_file"
@@ -740,25 +783,16 @@ export default async function LaBuenaNoticiaAdminPage({
                   accept="image/png,image/jpeg,image/webp,image/gif"
                   className="block w-full cursor-pointer rounded-xl border border-gray-300 text-sm file:mr-4 file:border-0 file:bg-[#071428] file:px-5 file:py-3 file:text-xs file:font-black file:text-white"
                 />
-
                 <p className="mt-2 text-xs text-gray-500">
                   Selecciona una fotografía desde tu dispositivo. PNG, JPG,
                   WEBP o GIF · Máximo 8 MB.
                 </p>
-
-                <p className="mt-1 text-xs text-gray-400">
-                  La imagen se subirá automáticamente al crear la noticia.
-                </p>
               </div>
 
               <div className="md:col-span-2">
-                <label
-                  htmlFor="content"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="content" className="mb-2 block text-sm font-semibold">
                   Contenido de la noticia *
                 </label>
-
                 <textarea
                   id="content"
                   name="content"
@@ -770,13 +804,9 @@ export default async function LaBuenaNoticiaAdminPage({
               </div>
 
               <div>
-                <label
-                  htmlFor="backlink"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="backlink" className="mb-2 block text-sm font-semibold">
                   Enlace de referencia
                 </label>
-
                 <input
                   id="backlink"
                   name="backlink"
@@ -787,13 +817,9 @@ export default async function LaBuenaNoticiaAdminPage({
               </div>
 
               <div>
-                <label
-                  htmlFor="facebook_url"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="facebook_url" className="mb-2 block text-sm font-semibold">
                   Enlace de Facebook
                 </label>
-
                 <input
                   id="facebook_url"
                   name="facebook_url"
@@ -804,13 +830,9 @@ export default async function LaBuenaNoticiaAdminPage({
               </div>
 
               <div className="md:col-span-2">
-                <label
-                  htmlFor="status"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="status" className="mb-2 block text-sm font-semibold">
                   Estado de la noticia
                 </label>
-
                 <select
                   id="status"
                   name="status"
@@ -830,11 +852,8 @@ export default async function LaBuenaNoticiaAdminPage({
                   name="featured"
                   className="mt-1 h-4 w-4 accent-red-600"
                 />
-
                 <span>
-                  <span className="block text-sm font-bold">
-                    Noticia destacada
-                  </span>
+                  <span className="block text-sm font-bold">Noticia destacada</span>
                   <span className="mt-1 block text-xs leading-5 text-gray-500">
                     Podrá aparecer como noticia principal en la página.
                   </span>
@@ -847,11 +866,8 @@ export default async function LaBuenaNoticiaAdminPage({
                   name="breaking"
                   className="mt-1 h-4 w-4 accent-red-600"
                 />
-
                 <span>
-                  <span className="block text-sm font-bold">
-                    Última hora
-                  </span>
+                  <span className="block text-sm font-bold">Última hora</span>
                   <span className="mt-1 block text-xs leading-5 text-gray-500">
                     Identifica la publicación como noticia de última hora.
                   </span>
@@ -863,19 +879,18 @@ export default async function LaBuenaNoticiaAdminPage({
               type="submit"
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#bf0a30] px-5 py-4 text-sm font-bold text-white transition hover:bg-[#a00828]"
             >
-              Crear noticia
-              <span aria-hidden="true">→</span>
+              Crear noticia <span aria-hidden="true">→</span>
             </button>
           </form>
         </section>
 
-        {/* LISTADO DE NOTICIAS */}
+        {/* LISTADO Y EDICIÓN DE NOTICIAS */}
         <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-6 sm:p-8">
             <div>
               <h2 className="text-xl font-black">Noticias existentes</h2>
               <p className="mt-1 text-sm text-gray-500">
-                Tus últimas 50 publicaciones y borradores.
+                Edita el contenido, los enlaces, las imágenes y los datos de tus publicaciones.
               </p>
             </div>
 
@@ -895,106 +910,297 @@ export default async function LaBuenaNoticiaAdminPage({
           ) : (
             <div className="divide-y divide-gray-100">
               {noticias.map((noticia) => (
-                <div
-                  key={noticia.id}
-                  className="flex flex-wrap items-center justify-between gap-4 p-5 sm:px-8"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`rounded-full px-3 py-1 text-[10px] font-black uppercase ${
-                          noticia.status === "published"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-amber-50 text-amber-700"
-                        }`}
-                      >
-                        {noticia.status === "published"
-                          ? "Publicada"
-                          : noticia.status}
-                      </span>
-
-                      {noticia.featured && (
-                        <span className="rounded-full bg-blue-50 px-3 py-1 text-[10px] font-black uppercase text-blue-700">
-                          Destacada
+                <div key={noticia.id} className="p-5 sm:p-8">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-full px-3 py-1 text-[10px] font-black uppercase ${
+                            noticia.status === "published"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-amber-50 text-amber-700"
+                          }`}
+                        >
+                          {noticia.status === "published" ? "Publicada" : "Borrador"}
                         </span>
-                      )}
+
+                        {noticia.featured && (
+                          <span className="rounded-full bg-blue-50 px-3 py-1 text-[10px] font-black uppercase text-blue-700">
+                            Destacada
+                          </span>
+                        )}
+
+                        {noticia.breaking && (
+                          <span className="rounded-full bg-red-50 px-3 py-1 text-[10px] font-black uppercase text-red-700">
+                            Última hora
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="mt-3 text-sm font-bold text-[#071428]">
+                        {noticia.title}
+                      </h3>
+
+                      <p className="mt-1 text-xs text-gray-500">
+                        {noticia.category} · {noticia.author}
+                      </p>
                     </div>
 
-                    <h3 className="mt-3 truncate text-sm font-bold text-[#071428]">
-                      {noticia.title}
-                    </h3>
-
-                    <p className="mt-1 text-xs text-gray-500">
-                      {noticia.category} · {noticia.author}
-                    </p>
+                    {noticia.status === "published" && (
+                      <Link
+                        href={`/la-buena-noticia/${noticia.slug}`}
+                        target="_blank"
+                        className="shrink-0 rounded-lg border border-gray-200 px-4 py-2 text-xs font-bold text-[#071428] transition hover:border-[#bf0a30] hover:text-[#bf0a30]"
+                      >
+                        Ver noticia ↗
+                      </Link>
+                    )}
                   </div>
 
-                  {/* EDITAR IMAGEN */}
-                  <div className="w-full rounded-xl border border-gray-200 bg-gray-50 p-4">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                      {noticia.image_url && (
-                        <div className="h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white">
-                          <img
-                            src={noticia.image_url}
-                            alt={`Imagen de ${noticia.title}`}
-                            className="h-full w-full object-cover"
+                  <details className="mt-5 overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                    <summary className="cursor-pointer px-5 py-4 text-sm font-bold text-[#071428] transition hover:bg-gray-100">
+                      ✏️ Editar publicación y todos sus datos
+                    </summary>
+
+                    <div className="border-t border-gray-200 bg-white p-5 sm:p-6">
+                      <form
+                        action={actualizarNoticia}
+                        encType="multipart/form-data"
+                        className="space-y-5"
+                      >
+                        <input type="hidden" name="id" value={noticia.id} />
+
+                        <div>
+                          <label
+                            htmlFor={`edit-title-${noticia.id}`}
+                            className="mb-2 block text-sm font-semibold"
+                          >
+                            Título de la noticia *
+                          </label>
+                          <input
+                            id={`edit-title-${noticia.id}`}
+                            name="title"
+                            required
+                            maxLength={250}
+                            defaultValue={noticia.title}
+                            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#bf0a30]"
                           />
                         </div>
-                      )}
 
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-[#071428]">
-                          Imagen principal
-                        </p>
+                        <div className="grid gap-5 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor={`edit-category-${noticia.id}`}
+                              className="mb-2 block text-sm font-semibold"
+                            >
+                              Categoría *
+                            </label>
+                            <input
+                              id={`edit-category-${noticia.id}`}
+                              name="category"
+                              required
+                              maxLength={80}
+                              defaultValue={noticia.category}
+                              className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#bf0a30]"
+                            />
+                          </div>
 
-                        <p className="mt-1 text-xs text-gray-500">
-                          {noticia.image_url
-                            ? "Puedes reemplazar la fotografía actual."
-                            : "Esta noticia todavía no tiene una fotografía."}
-                        </p>
+                          <div>
+                            <label
+                              htmlFor={`edit-author-${noticia.id}`}
+                              className="mb-2 block text-sm font-semibold"
+                            >
+                              Autor *
+                            </label>
+                            <input
+                              id={`edit-author-${noticia.id}`}
+                              name="author"
+                              required
+                              maxLength={120}
+                              defaultValue={noticia.author}
+                              className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#bf0a30]"
+                            />
+                          </div>
+                        </div>
 
-                        <form
-                          action={editarImagenNoticia}
-                          className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center"
-                        >
-                          <input
-                            type="hidden"
-                            name="id"
-                            value={noticia.id}
-                          />
-
-                          <input
-                            type="file"
-                            name="image_file"
-                            accept="image/png,image/jpeg,image/webp,image/gif"
-                            required
-                            className="min-w-0 flex-1 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#071428] file:px-4 file:py-2 file:text-xs file:font-bold file:text-white"
-                          />
-
-                          <button
-                            type="submit"
-                            className="shrink-0 rounded-lg bg-[#bf0a30] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#a00828]"
+                        <div>
+                          <label
+                            htmlFor={`edit-excerpt-${noticia.id}`}
+                            className="mb-2 block text-sm font-semibold"
                           >
-                            Actualizar imagen
-                          </button>
-                        </form>
+                            Resumen de la noticia
+                          </label>
+                          <textarea
+                            id={`edit-excerpt-${noticia.id}`}
+                            name="excerpt"
+                            rows={3}
+                            maxLength={500}
+                            defaultValue={noticia.excerpt ?? ""}
+                            className="w-full resize-y rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#bf0a30]"
+                          />
+                        </div>
 
-                        <p className="mt-2 text-[11px] text-gray-400">
-                          PNG, JPG, WEBP o GIF · Máximo 8 MB.
-                        </p>
-                      </div>
+                        <div>
+                          <label
+                            htmlFor={`edit-content-${noticia.id}`}
+                            className="mb-2 block text-sm font-semibold"
+                          >
+                            Contenido completo de la noticia *
+                          </label>
+                          <textarea
+                            id={`edit-content-${noticia.id}`}
+                            name="content"
+                            required
+                            rows={14}
+                            defaultValue={noticia.content}
+                            className="w-full resize-y rounded-xl border border-gray-300 px-4 py-4 text-sm leading-7 outline-none focus:border-[#bf0a30]"
+                          />
+                          <p className="mt-2 text-xs text-gray-400">
+                            Aquí puedes corregir, ampliar o reemplazar el texto de la publicación.
+                          </p>
+                        </div>
+
+                        <div className="grid gap-5 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor={`edit-backlink-${noticia.id}`}
+                              className="mb-2 block text-sm font-semibold"
+                            >
+                              Enlace de referencia
+                            </label>
+                            <input
+                              id={`edit-backlink-${noticia.id}`}
+                              name="backlink"
+                              type="url"
+                              defaultValue={noticia.backlink ?? ""}
+                              placeholder="https://ejemplo.com"
+                              className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#bf0a30]"
+                            />
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor={`edit-facebook-${noticia.id}`}
+                              className="mb-2 block text-sm font-semibold"
+                            >
+                              Enlace de Facebook
+                            </label>
+                            <input
+                              id={`edit-facebook-${noticia.id}`}
+                              name="facebook_url"
+                              type="url"
+                              defaultValue={noticia.facebook_url ?? ""}
+                              placeholder="https://facebook.com/..."
+                              className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-[#bf0a30]"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                          <p className="mb-3 text-sm font-bold">
+                            Imagen principal
+                          </p>
+
+                          {noticia.image_url && (
+                            <div className="mb-4">
+                              <img
+                                src={noticia.image_url}
+                                alt={`Imagen de ${noticia.title}`}
+                                className="max-h-52 w-auto rounded-lg border border-gray-200 object-contain"
+                              />
+                              <p className="mt-2 text-xs text-gray-500">
+                                Imagen actual. Selecciona otra solamente si deseas reemplazarla.
+                              </p>
+                            </div>
+                          )}
+
+                          {!noticia.image_url && (
+                            <p className="mb-3 text-xs text-gray-500">
+                              Esta publicación todavía no tiene una imagen.
+                            </p>
+                          )}
+
+                          <label
+                            htmlFor={`edit-image-${noticia.id}`}
+                            className="mb-2 block text-sm font-semibold"
+                          >
+                            {noticia.image_url ? "Reemplazar imagen" : "Añadir imagen"}
+                          </label>
+                          <input
+                            id={`edit-image-${noticia.id}`}
+                            name="image_file"
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/gif"
+                            className="block w-full cursor-pointer rounded-xl border border-gray-300 bg-white text-sm file:mr-4 file:border-0 file:bg-[#071428] file:px-4 file:py-3 file:text-xs file:font-bold file:text-white"
+                          />
+                          <p className="mt-2 text-xs text-gray-500">
+                            PNG, JPG, WEBP o GIF · Máximo 8 MB. Si no seleccionas otra imagen, se conserva la actual.
+                          </p>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor={`edit-status-${noticia.id}`}
+                            className="mb-2 block text-sm font-semibold"
+                          >
+                            Estado de la publicación
+                          </label>
+                          <select
+                            id={`edit-status-${noticia.id}`}
+                            name="status"
+                            defaultValue={noticia.status}
+                            className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-[#bf0a30]"
+                          >
+                            <option value="draft">Borrador</option>
+                            <option value="published">Publicada</option>
+                          </select>
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <input
+                              type="checkbox"
+                              name="featured"
+                              defaultChecked={noticia.featured}
+                              className="mt-1 h-4 w-4 accent-red-600"
+                            />
+                            <span>
+                              <span className="block text-sm font-bold">
+                                Noticia destacada
+                              </span>
+                              <span className="mt-1 block text-xs text-gray-500">
+                                Mostrar como publicación destacada.
+                              </span>
+                            </span>
+                          </label>
+
+                          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <input
+                              type="checkbox"
+                              name="breaking"
+                              defaultChecked={noticia.breaking}
+                              className="mt-1 h-4 w-4 accent-red-600"
+                            />
+                            <span>
+                              <span className="block text-sm font-bold">
+                                Última hora
+                              </span>
+                              <span className="mt-1 block text-xs text-gray-500">
+                                Identificar como noticia de última hora.
+                              </span>
+                            </span>
+                          </label>
+                        </div>
+
+                        <button
+                          type="submit"
+                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#bf0a30] px-5 py-4 text-sm font-bold text-white transition hover:bg-[#a00828]"
+                        >
+                          Guardar todos los cambios →
+                        </button>
+                      </form>
                     </div>
-                  </div>
-
-                  {noticia.status === "published" && (
-                    <Link
-                      href={`/la-buena-noticia/${noticia.slug}`}
-                      target="_blank"
-                      className="shrink-0 rounded-lg border border-gray-200 px-4 py-2 text-xs font-bold text-[#071428] transition hover:border-[#bf0a30] hover:text-[#bf0a30]"
-                    >
-                      Ver noticia ↗
-                    </Link>
-                  )}
+                  </details>
                 </div>
               ))}
             </div>
@@ -1017,15 +1223,15 @@ export default async function LaBuenaNoticiaAdminPage({
               en el hero de la página de inicio.
             </p>
 
-            <form action={guardarPatrocinador} className="mt-6 space-y-5">
+            <form
+              action={guardarPatrocinador}
+              encType="multipart/form-data"
+              className="mt-6 space-y-5"
+            >
               <div>
-                <label
-                  htmlFor="name"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="name" className="mb-2 block text-sm font-semibold">
                   Nombre del patrocinador
                 </label>
-
                 <input
                   id="name"
                   name="name"
@@ -1038,13 +1244,9 @@ export default async function LaBuenaNoticiaAdminPage({
               </div>
 
               <div>
-                <label
-                  htmlFor="target_url"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="target_url" className="mb-2 block text-sm font-semibold">
                   Enlace del patrocinador (opcional)
                 </label>
-
                 <input
                   id="target_url"
                   name="target_url"
@@ -1056,13 +1258,9 @@ export default async function LaBuenaNoticiaAdminPage({
               </div>
 
               <div>
-                <label
-                  htmlFor="logo"
-                  className="mb-2 block text-sm font-semibold"
-                >
+                <label htmlFor="logo" className="mb-2 block text-sm font-semibold">
                   Logo del patrocinador
                 </label>
-
                 <input
                   id="logo"
                   name="logo"
@@ -1071,7 +1269,6 @@ export default async function LaBuenaNoticiaAdminPage({
                   required={!sponsor}
                   className="block w-full cursor-pointer rounded-xl border border-gray-300 text-sm file:mr-4 file:border-0 file:bg-[#071428] file:px-5 file:py-3 file:text-xs file:font-black file:text-white"
                 />
-
                 <p className="mt-2 text-xs text-gray-500">
                   PNG, JPG, WEBP o GIF · Máximo 8 MB.
                 </p>
@@ -1081,7 +1278,6 @@ export default async function LaBuenaNoticiaAdminPage({
                     <p className="mb-3 text-xs font-semibold uppercase text-gray-500">
                       Logo actual
                     </p>
-
                     <div className="flex min-h-28 items-center justify-center rounded-lg bg-[#071428] p-4">
                       <span className="inline-flex items-center rounded-md bg-white px-4 py-2">
                         <img
@@ -1102,14 +1298,12 @@ export default async function LaBuenaNoticiaAdminPage({
                   defaultChecked={sponsor?.is_active ?? true}
                   className="mt-1 h-4 w-4 accent-red-600"
                 />
-
                 <span>
                   <span className="block text-sm font-semibold">
                     Mostrar en el hero
                   </span>
                   <span className="mt-1 block text-xs text-gray-500">
-                    Desactívalo para ocultar el patrocinador en la página de
-                    inicio.
+                    Desactívalo para ocultar el patrocinador en la página de inicio.
                   </span>
                 </span>
               </label>
