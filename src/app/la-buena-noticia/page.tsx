@@ -1,9 +1,10 @@
+
 import Image from "next/image";
 import Link from "next/link";
 
 import { createClient } from "@/lib/supabase/server";
-import Header from "@/components/site/Header";
-import Footer from "@/components/site/Footer";
+import Header from "@/components/sitio/Header";
+import Footer from "@/components/sitio/Footer";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ async function obtenerNoticias(): Promise<Noticia[]> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
-    .from("news")
+    .from("la_buena_noticia")
     .select(
       "id, title, slug, excerpt, image_url, category, author, published_at, featured, breaking"
     )
@@ -43,7 +44,7 @@ async function obtenerNoticias(): Promise<Noticia[]> {
     .order("published_at", { ascending: false });
 
   if (error) {
-    console.error("Error obteniendo noticias:", error);
+    console.error("Error obteniendo La Buena Noticia:", error);
     return [];
   }
 
@@ -101,17 +102,19 @@ export default async function LaBuenaNoticiaPage() {
           <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.2em] text-[#bf0a30]">
-                Actualidad
+                La Buena Noticia
               </p>
 
               <h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
-                Últimas noticias
+                Nuestras publicaciones
               </h2>
             </div>
 
             <p className="text-sm font-medium text-gray-500">
               {noticias.length}{" "}
-              {noticias.length === 1 ? "noticia publicada" : "noticias publicadas"}
+              {noticias.length === 1
+                ? "publicación"
+                : "publicaciones"}
             </p>
           </div>
 
@@ -126,13 +129,13 @@ export default async function LaBuenaNoticiaPage() {
               </h3>
 
               <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-500">
-                Estamos preparando nuevas noticias para mantenerte informado.
+                Estamos preparando nuevas publicaciones para La Buena Noticia.
                 Vuelve pronto para conocer las novedades.
               </p>
             </div>
           ) : (
             <>
-              {/* NOTICIA PRINCIPAL */}
+              {/* PUBLICACIÓN PRINCIPAL */}
               {noticiaPrincipal && (
                 <Link
                   href={`/la-buena-noticia/${noticiaPrincipal.slug}`}
@@ -169,7 +172,7 @@ export default async function LaBuenaNoticiaPage() {
 
                       {noticiaPrincipal.featured && (
                         <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
-                          Noticia destacada
+                          Destacada
                         </span>
                       )}
                     </div>
@@ -197,7 +200,7 @@ export default async function LaBuenaNoticiaPage() {
                         </div>
 
                         <span className="text-sm font-black text-[#bf0a30]">
-                          Leer noticia →
+                          Leer publicación →
                         </span>
                       </div>
                     </div>
@@ -205,12 +208,12 @@ export default async function LaBuenaNoticiaPage() {
                 </Link>
               )}
 
-              {/* RESTO DE NOTICIAS */}
+              {/* DEMÁS PUBLICACIONES */}
               {otrasNoticias.length > 0 && (
                 <div className="mt-16">
                   <div className="mb-7 flex items-center gap-4">
                     <h2 className="text-2xl font-black tracking-tight">
-                      Más noticias
+                      Más de La Buena Noticia
                     </h2>
                     <div className="h-px flex-1 bg-gray-200" />
                   </div>
