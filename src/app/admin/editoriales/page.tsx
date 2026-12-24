@@ -3,6 +3,22 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+type EditorialSection =
+  | "general"
+  | "hablando-de-energia"
+  | "hablando-de-imagen";
+
+const sectionLabels: Record<EditorialSection, string> = {
+  general: "Editorial general",
+  "hablando-de-energia": "Hablando de Energía",
+  "hablando-de-imagen": "Hablando de Imagen",
+};
+
+const sectionAuthors: Partial<Record<EditorialSection, string>> = {
+  "hablando-de-energia": "José Dávila",
+  "hablando-de-imagen": "Dr. Héctor Galloza",
+};
+
 type Editorial = {
   id: string;
   title: string;
@@ -11,6 +27,7 @@ type Editorial = {
   content: string;
   image_url: string | null;
   author: string;
+  section: EditorialSection;
   status: "draft" | "published";
   featured: boolean;
   published_at: string | null;
@@ -23,6 +40,7 @@ type FormState = {
   excerpt: string;
   content: string;
   author: string;
+  section: EditorialSection;
   status: "draft" | "published";
   featured: boolean;
 };
@@ -32,7 +50,8 @@ const emptyForm: FormState = {
   slug: "",
   excerpt: "",
   content: "",
-  author: "",
+  author: "Hola Puerto Rico",
+  section: "general",
   status: "draft",
   featured: false,
 };
@@ -71,6 +90,7 @@ export default function EditorialAdminPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -81,7 +101,7 @@ export default function EditorialAdminPage() {
     const { data, error } = await supabase
       .from("editorials")
       .select(
-        "id, title, slug, excerpt, content, image_url, author, status, featured, published_at, created_at"
+        "id, title, slug, excerpt, content, image_url, author, section, status, featured, published_at, created_at"
       )
       .order("created_at", { ascending: false });
 
@@ -91,7 +111,13 @@ export default function EditorialAdminPage() {
       return;
     }
 
-    setEditorials((data ?? []) as Editorial[]);
+    setEditorials(
+      ((data ?? []) as Editorial[]).map((item) => ({
+        ...item,
+        section: item.section ?? "general",
+      }))
+    );
+
     setLoading(false);
   }
 
@@ -143,6 +169,7 @@ export default function EditorialAdminPage() {
       excerpt: editorial.excerpt ?? "",
       content: editorial.content,
       author: editorial.author,
+      section: editorial.section ?? "general",
       status: editorial.status,
       featured: editorial.featured,
     });
@@ -156,6 +183,15 @@ export default function EditorialAdminPage() {
       top: 0,
       behavior: "smooth",
     });
+  }
+
+  function handleSectionChange(section: EditorialSection) {
+    setForm((current) => ({
+      ...current,
+      section,
+      author: sectionAuthors[section] ?? "Hola Puerto Rico",
+      featured: false,
+    }));
   }
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -251,6 +287,7 @@ export default function EditorialAdminPage() {
         excerpt: form.excerpt.trim() || null,
         content: form.content.trim(),
         author: form.author.trim(),
+        section: form.section,
         image_url: imageUrl,
         status: form.status,
         featured: form.featured,
@@ -258,11 +295,19 @@ export default function EditorialAdminPage() {
         updated_at: new Date().toISOString(),
       };
 
+      // El destacado se administra por sección.
       if (form.featured) {
-        await supabase
+        const { error: featuredError } = await supabase
           .from("editorials")
           .update({ featured: false })
+          .eq("section", form.section)
           .neq("id", editingId ?? "");
+
+        if (featuredError) {
+          throw new Error(
+            `No se pudo actualizar el destacado: ${featuredError.message}`
+          );
+        }
       }
 
       if (editingId) {
@@ -370,7 +415,9 @@ export default function EditorialAdminPage() {
       .eq("id", editorial.id);
 
     if (updateError) {
-      setError(`No se pudo cambiar el estado: ${updateError.message}`);
+      setError(
+        `No se pudo cambiar el estado: ${updateError.message}`
+      );
       return;
     }
 
@@ -390,7 +437,7 @@ export default function EditorialAdminPage() {
 
   return (
     <main className="min-h-screen bg-[#f5f6f8]">
-      {/* Header */}
+      {/* HEADER */}
       <header className="border-b border-gray-200 bg-[#071428] text-white">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <div>
@@ -425,7 +472,7 @@ export default function EditorialAdminPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 lg:py-10">
-        {/* Mensajes */}
+        {/* MENSAJES */}
         {error && (
           <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-700">
             {error}
@@ -438,7 +485,7 @@ export default function EditorialAdminPage() {
           </div>
         )}
 
-        {/* Editor */}
+        {/* FORMULARIO */}
         <section className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -447,9 +494,7 @@ export default function EditorialAdminPage() {
               </p>
 
               <h2 className="mt-2 text-3xl font-black tracking-tight text-[#071428]">
-                {editingId
-                  ? "Editar editorial"
-                  : "Crear editorial"}
+                {editingId ? "Editar editorial" : "Crear editorial"}
               </h2>
             </div>
 
@@ -466,7 +511,7 @@ export default function EditorialAdminPage() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid gap-6 lg:grid-cols-2">
-              {/* Título */}
+              {/* TÍTULO */}
               <div className="lg:col-span-2">
                 <label className="mb-2 block text-xs font-black uppercase tracking-[0.12em] text-gray-600">
                   Título
@@ -483,7 +528,7 @@ export default function EditorialAdminPage() {
                 />
               </div>
 
-              {/* Slug */}
+              {/* SLUG */}
               <div>
                 <label className="mb-2 block text-xs font-black uppercase tracking-[0.12em] text-gray-600">
                   Slug / URL
@@ -504,7 +549,40 @@ export default function EditorialAdminPage() {
                 </p>
               </div>
 
-              {/* Autor */}
+              {/* SECCIÓN */}
+              <div>
+                <label className="mb-2 block text-xs font-black uppercase tracking-[0.12em] text-gray-600">
+                  Sección editorial
+                </label>
+
+                <select
+                  value={form.section}
+                  onChange={(event) =>
+                    handleSectionChange(
+                      event.target.value as EditorialSection
+                    )
+                  }
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold outline-none focus:border-[#071428]"
+                >
+                  <option value="general">
+                    Editorial general
+                  </option>
+
+                  <option value="hablando-de-energia">
+                    Hablando de Energía
+                  </option>
+
+                  <option value="hablando-de-imagen">
+                    Hablando de Imagen
+                  </option>
+                </select>
+
+                <p className="mt-2 text-xs text-gray-400">
+                  Selecciona la colección donde aparecerá esta publicación.
+                </p>
+              </div>
+
+              {/* AUTOR */}
               <div>
                 <label className="mb-2 block text-xs font-black uppercase tracking-[0.12em] text-gray-600">
                   Autor
@@ -521,7 +599,7 @@ export default function EditorialAdminPage() {
                 />
               </div>
 
-              {/* Extracto */}
+              {/* EXTRACTO */}
               <div className="lg:col-span-2">
                 <label className="mb-2 block text-xs font-black uppercase tracking-[0.12em] text-gray-600">
                   Extracto
@@ -538,7 +616,7 @@ export default function EditorialAdminPage() {
                 />
               </div>
 
-              {/* Imagen */}
+              {/* IMAGEN */}
               <div className="lg:col-span-2">
                 <label className="mb-2 block text-xs font-black uppercase tracking-[0.12em] text-gray-600">
                   Imagen destacada
@@ -574,7 +652,7 @@ export default function EditorialAdminPage() {
                 )}
               </div>
 
-              {/* Contenido */}
+              {/* CONTENIDO */}
               <div className="lg:col-span-2">
                 <label className="mb-2 block text-xs font-black uppercase tracking-[0.12em] text-gray-600">
                   Contenido
@@ -591,7 +669,7 @@ export default function EditorialAdminPage() {
                 />
               </div>
 
-              {/* Estado */}
+              {/* ESTADO */}
               <div>
                 <label className="mb-2 block text-xs font-black uppercase tracking-[0.12em] text-gray-600">
                   Estado
@@ -612,7 +690,7 @@ export default function EditorialAdminPage() {
                 </select>
               </div>
 
-              {/* Destacado */}
+              {/* DESTACADO */}
               <div className="flex items-end">
                 <label className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-gray-200 px-4 py-3">
                   <input
@@ -630,14 +708,14 @@ export default function EditorialAdminPage() {
                     </span>
 
                     <span className="block text-xs text-gray-400">
-                      Aparecerá como el principal en /editorial.
+                      Aparecerá como destacado dentro de su sección.
                     </span>
                   </span>
                 </label>
               </div>
             </div>
 
-            {/* Botones */}
+            {/* BOTONES */}
             <div className="flex flex-wrap items-center gap-3 border-t border-gray-100 pt-6">
               <button
                 type="submit"
@@ -662,7 +740,7 @@ export default function EditorialAdminPage() {
           </form>
         </section>
 
-        {/* Lista */}
+        {/* BIBLIOTECA */}
         <section className="mt-8">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
@@ -704,7 +782,7 @@ export default function EditorialAdminPage() {
                   key={editorial.id}
                   className="flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center"
                 >
-                  {/* Imagen */}
+                  {/* IMAGEN */}
                   <div className="h-24 w-full shrink-0 overflow-hidden rounded-xl bg-[#071428] sm:w-36">
                     {editorial.image_url ? (
                       <img
@@ -719,7 +797,7 @@ export default function EditorialAdminPage() {
                     )}
                   </div>
 
-                  {/* Información */}
+                  {/* INFORMACIÓN */}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
@@ -732,6 +810,10 @@ export default function EditorialAdminPage() {
                         {editorial.status === "published"
                           ? "Publicado"
                           : "Borrador"}
+                      </span>
+
+                      <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#23456b]">
+                        {sectionLabels[editorial.section]}
                       </span>
 
                       {editorial.featured && (
@@ -753,7 +835,7 @@ export default function EditorialAdminPage() {
                     </p>
                   </div>
 
-                  {/* Acciones */}
+                  {/* ACCIONES */}
                   <div className="flex shrink-0 flex-wrap gap-2">
                     <button
                       type="button"
