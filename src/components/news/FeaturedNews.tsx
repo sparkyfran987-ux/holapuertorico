@@ -1,3 +1,4 @@
+
 export default function FeaturedNews() {
   const editions = [
     {
@@ -62,6 +63,7 @@ export default function FeaturedNews() {
       <div className="pointer-events-none absolute -left-48 top-[45%] h-[500px] w-[500px] rounded-full bg-blue-100/60 blur-[100px]" />
 
       <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10">
+
         {/* ENCABEZADO */}
         <div className="mb-16 text-center">
           <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-gray-200 bg-white px-5 py-2.5 shadow-sm">
@@ -91,6 +93,7 @@ export default function FeaturedNews() {
           <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-blue-600/20 blur-[80px]" />
 
           <div className="relative grid items-center gap-10 p-7 sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:px-16 lg:py-14">
+
             {/* Información del programa */}
             <div className="text-center lg:text-left">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2">
@@ -113,7 +116,9 @@ export default function FeaturedNews() {
                 con nuevas historias, destinos y experiencias.
               </p>
 
-              <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
+              <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
+
+                {/* HORARIO */}
                 <div className="rounded-2xl bg-white px-6 py-4 text-center shadow-lg">
                   <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gray-400">
                     Todos los sábados
@@ -123,6 +128,7 @@ export default function FeaturedNews() {
                   </p>
                 </div>
 
+                {/* TELEONCE */}
                 <div className="text-center sm:text-left">
                   <p className="text-xs font-bold uppercase tracking-widest text-white/50">
                     Sintoniza por
@@ -134,6 +140,24 @@ export default function FeaturedNews() {
                     Tu cita con Puerto Rico cada semana.
                   </p>
                 </div>
+
+                {/* VER EN VIVO */}
+                <a
+                  href="https://bit.ly/holaprtvenvivo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-3 rounded-2xl bg-[#bf0a30] px-7 py-5 text-sm font-black uppercase tracking-wider text-white shadow-lg shadow-red-600/20 transition duration-300 hover:-translate-y-1 hover:bg-[#d21d40]"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="h-5 w-5"
+                  >
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  VER EN VIVO ↗
+                </a>
+
               </div>
             </div>
 
@@ -158,6 +182,7 @@ export default function FeaturedNews() {
                 </div>
               </div>
             </div>
+
           </div>
         </div>
 
@@ -184,15 +209,12 @@ export default function FeaturedNews() {
           </div>
 
           <div className="overflow-hidden rounded-[28px] border border-gray-200 bg-white p-2 shadow-[0_20px_60px_rgba(7,20,40,0.10)] sm:p-4">
+
             {/* Encabezado del canal */}
             <div className="flex flex-wrap items-center justify-between gap-4 px-3 py-4 sm:px-5 sm:py-5">
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-red-600 text-white shadow-lg shadow-red-600/20">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    className="h-6 w-6"
-                  >
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
                     <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
                   </svg>
                 </div>
@@ -229,7 +251,7 @@ export default function FeaturedNews() {
             <div className="flex flex-col justify-between gap-5 px-3 py-6 sm:flex-row sm:items-center sm:px-5 sm:py-7">
               <div>
                 <h4 className="text-xl font-black text-[#071428]">
-                No te pierdas nuestros últimos videos.
+                  No te pierdas nuestros últimos videos.
                 </h4>
                 <p className="mt-1 text-sm text-gray-500">
                   Suscríbete y acompáñanos en cada nueva producción.
@@ -394,6 +416,7 @@ export default function FeaturedNews() {
             </div>
           </div>
         </div>
+
       </div>
     </section>
   );
