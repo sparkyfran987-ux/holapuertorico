@@ -2,7 +2,6 @@ import Header from "@/components/site/Header";
 import BreakingNews from "@/components/site/BreakingNews";
 import BrandHero from "@/components/site/BrandHero";
 import Footer from "@/components/site/Footer";
-import SponsorStrip from "@/components/SponsorStrip";
 import FeaturedNews from "@/components/news/FeaturedNews";
 import FacebookFollow from "@/components/site/FacebookFollow";
 import SponsorCarouselLoader from "@/components/site/SponsorCarouselLoader";
