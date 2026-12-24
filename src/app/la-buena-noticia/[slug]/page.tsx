@@ -1,10 +1,9 @@
-
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import Header from "@/components/sitio/Header";
-import Footer from "@/components/sitio/Footer";
+import Header from "@/components/site/Header";
+import Footer from "@/components/site/Footer";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
