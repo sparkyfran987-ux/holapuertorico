@@ -30,6 +30,7 @@ interface NoticiaRow {
   status: string;
   featured: boolean;
   published_at: string | null;
+  image_url: string | null;
 }
 
 function adminUrl(params: Record<string, string>) {
@@ -58,6 +59,21 @@ function urlValida(valor: string) {
   }
 }
 
+const allowedMimeTypes = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+];
+
+const extensionByMimeType: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+
+// CREAR NOTICIA
 async function crearNoticia(formData: FormData) {
   "use server";
 
@@ -77,9 +93,9 @@ async function crearNoticia(formData: FormData) {
   const featured = formData.get("featured") === "on";
   const breaking = formData.get("breaking") === "on";
 
-  // Imagen principal seleccionada desde el dispositivo.
   const image = formData.get("image_file");
-  const imageFile = image instanceof File && image.size > 0 ? image : null;
+  const imageFile =
+    image instanceof File && image.size > 0 ? image : null;
 
   if (!title || !category || !author || !content) {
     redirect(
@@ -102,13 +118,6 @@ async function crearNoticia(formData: FormData) {
   }
 
   if (imageFile) {
-    const allowedMimeTypes = [
-      "image/png",
-      "image/jpeg",
-      "image/webp",
-      "image/gif",
-    ];
-
     if (!allowedMimeTypes.includes(imageFile.type)) {
       redirect(
         adminUrl({
@@ -132,18 +141,10 @@ async function crearNoticia(formData: FormData) {
     redirect(adminUrl({ error: "No se pudo generar el enlace de la noticia." }));
   }
 
-  // Subir la imagen a Supabase Storage.
   let imageUrl: string | null = null;
   let uploadedImagePath: string | null = null;
 
   if (imageFile) {
-    const extensionByMimeType: Record<string, string> = {
-      "image/png": "png",
-      "image/jpeg": "jpg",
-      "image/webp": "webp",
-      "image/gif": "gif",
-    };
-
     const extension = extensionByMimeType[imageFile.type];
     const filePath = `la-buena-noticia/noticias/${crypto.randomUUID()}.${extension}`;
 
@@ -193,7 +194,6 @@ async function crearNoticia(formData: FormData) {
   if (error) {
     console.error("Error creando noticia:", error);
 
-    // Evitar dejar una imagen sin noticia si falla la inserción.
     if (uploadedImagePath) {
       await supabase.storage
         .from(LA_BUENA_NOTICIA_BUCKET)
@@ -227,6 +227,142 @@ async function crearNoticia(formData: FormData) {
   );
 }
 
+// EDITAR IMAGEN DE UNA NOTICIA EXISTENTE
+async function editarImagenNoticia(formData: FormData) {
+  "use server";
+
+  await requireAdmin();
+
+  const supabase = await createClient();
+
+  const id = String(formData.get("id") ?? "").trim();
+  const image = formData.get("image_file");
+
+  const imageFile =
+    image instanceof File && image.size > 0 ? image : null;
+
+  if (!id || !imageFile) {
+    redirect(
+      adminUrl({
+        error: "Selecciona una imagen para actualizar la noticia.",
+      })
+    );
+  }
+
+  if (!allowedMimeTypes.includes(imageFile.type)) {
+    redirect(
+      adminUrl({
+        error: "La imagen debe ser PNG, JPG, WEBP o GIF.",
+      })
+    );
+  }
+
+  if (imageFile.size > 8 * 1024 * 1024) {
+    redirect(
+      adminUrl({
+        error: "La imagen no puede superar los 8 MB.",
+      })
+    );
+  }
+
+  const { data: noticia, error: noticiaError } = await supabase
+    .from("la_buena_noticia")
+    .select("id, slug, image_url")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (noticiaError || !noticia) {
+    redirect(
+      adminUrl({
+        error: "No se pudo encontrar la noticia seleccionada.",
+      })
+    );
+  }
+
+  const extension = extensionByMimeType[imageFile.type];
+  const filePath = `la-buena-noticia/noticias/${crypto.randomUUID()}.${extension}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from(LA_BUENA_NOTICIA_BUCKET)
+    .upload(filePath, imageFile, {
+      contentType: imageFile.type,
+      cacheControl: "3600",
+      upsert: false,
+    });
+
+  if (uploadError) {
+    redirect(
+      adminUrl({
+        error: `No se pudo subir la nueva imagen: ${uploadError.message}`,
+      })
+    );
+  }
+
+  const { data: publicData } = supabase.storage
+    .from(LA_BUENA_NOTICIA_BUCKET)
+    .getPublicUrl(filePath);
+
+  const newImageUrl = publicData.publicUrl;
+
+  const { error: updateError } = await supabase
+    .from("la_buena_noticia")
+    .update({
+      image_url: newImageUrl,
+    })
+    .eq("id", id);
+
+  if (updateError) {
+    await supabase.storage
+      .from(LA_BUENA_NOTICIA_BUCKET)
+      .remove([filePath]);
+
+    redirect(
+      adminUrl({
+        error: `No se pudo actualizar la imagen: ${updateError.message}`,
+      })
+    );
+  }
+
+  // Eliminar la imagen anterior después de guardar la nueva.
+  if (noticia.image_url) {
+    const marker = `/storage/v1/object/public/${LA_BUENA_NOTICIA_BUCKET}/`;
+    const markerIndex = noticia.image_url.indexOf(marker);
+
+    if (markerIndex !== -1) {
+      const oldPath = decodeURIComponent(
+        noticia.image_url
+          .slice(markerIndex + marker.length)
+          .split("?")[0] ?? ""
+      );
+
+      if (oldPath) {
+        const { error: removeError } = await supabase.storage
+          .from(LA_BUENA_NOTICIA_BUCKET)
+          .remove([oldPath]);
+
+        if (removeError) {
+          console.error(
+            "No se pudo eliminar la imagen anterior:",
+            removeError
+          );
+        }
+      }
+    }
+  }
+
+  revalidatePath("/");
+  revalidatePath("/la-buena-noticia");
+  revalidatePath(`/la-buena-noticia/${noticia.slug}`);
+  revalidatePath("/admin/la-buena-noticia");
+
+  redirect(
+    adminUrl({
+      success: "La imagen de la noticia se actualizó correctamente.",
+    })
+  );
+}
+
+// GUARDAR PATROCINADOR
 async function guardarPatrocinador(formData: FormData) {
   "use server";
 
@@ -247,16 +383,10 @@ async function guardarPatrocinador(formData: FormData) {
     redirect(adminUrl({ error: "El enlace del patrocinador no es válido." }));
   }
 
-  const imageFile = image instanceof File && image.size > 0 ? image : null;
+  const imageFile =
+    image instanceof File && image.size > 0 ? image : null;
 
   if (imageFile) {
-    const allowedMimeTypes = [
-      "image/png",
-      "image/jpeg",
-      "image/webp",
-      "image/gif",
-    ];
-
     if (!allowedMimeTypes.includes(imageFile.type)) {
       redirect(adminUrl({ error: "El logo debe ser PNG, JPG, WEBP o GIF." }));
     }
@@ -290,14 +420,9 @@ async function guardarPatrocinador(formData: FormData) {
 
   let imageUrl = existing?.image_url ?? "";
 
-  if (imageFile) {
-    const extensionByMimeType: Record<string, string> = {
-      "image/png": "png",
-      "image/jpeg": "jpg",
-      "image/webp": "webp",
-      "image/gif": "gif",
-    };
+  let uploadedSponsorPath: string | null = null;
 
+  if (imageFile) {
     const extension = extensionByMimeType[imageFile.type] ?? "png";
     const filePath = `la-buena-noticia/${crypto.randomUUID()}.${extension}`;
 
@@ -322,6 +447,7 @@ async function guardarPatrocinador(formData: FormData) {
       .getPublicUrl(filePath);
 
     imageUrl = publicData.publicUrl;
+    uploadedSponsorPath = filePath;
   }
 
   if (!imageUrl) {
@@ -341,6 +467,12 @@ async function guardarPatrocinador(formData: FormData) {
       .eq("id", existing.id);
 
     if (updateError) {
+      if (uploadedSponsorPath) {
+        await supabase.storage
+          .from(LA_BUENA_NOTICIA_BUCKET)
+          .remove([uploadedSponsorPath]);
+      }
+
       redirect(
         adminUrl({
           error: `No se pudo guardar el patrocinador: ${updateError.message}`,
@@ -359,6 +491,12 @@ async function guardarPatrocinador(formData: FormData) {
     });
 
     if (insertError) {
+      if (uploadedSponsorPath) {
+        await supabase.storage
+          .from(LA_BUENA_NOTICIA_BUCKET)
+          .remove([uploadedSponsorPath]);
+      }
+
       redirect(
         adminUrl({
           error: `No se pudo guardar el patrocinador: ${insertError.message}`,
@@ -373,13 +511,19 @@ async function guardarPatrocinador(formData: FormData) {
 
     if (markerIndex !== -1) {
       const oldPath = decodeURIComponent(
-        existing.image_url.slice(markerIndex + marker.length).split("?")[0] ?? ""
+        existing.image_url
+          .slice(markerIndex + marker.length)
+          .split("?")[0] ?? ""
       );
 
       if (oldPath) {
-        await supabase.storage
+        const { error: removeError } = await supabase.storage
           .from(LA_BUENA_NOTICIA_BUCKET)
           .remove([oldPath]);
+
+        if (removeError) {
+          console.error("No se pudo eliminar el logo anterior:", removeError);
+        }
       }
     }
   }
@@ -425,7 +569,9 @@ export default async function LaBuenaNoticiaAdminPage({
 
     supabase
       .from("la_buena_noticia")
-      .select("id, title, slug, category, author, status, featured, published_at")
+      .select(
+        "id, title, slug, category, author, status, featured, published_at, image_url"
+      )
       .order("created_at", { ascending: false })
       .limit(50),
   ]);
@@ -504,10 +650,7 @@ export default async function LaBuenaNoticiaAdminPage({
             </p>
           </div>
 
-          <form
-  action={crearNoticia}
-  className="space-y-6 p-6 sm:p-8"
->
+          <form action={crearNoticia} className="space-y-6 p-6 sm:p-8">
             <div className="grid gap-5 md:grid-cols-2">
               <div className="md:col-span-2">
                 <label
@@ -581,7 +724,7 @@ export default async function LaBuenaNoticiaAdminPage({
                 />
               </div>
 
-              {/* SUBIDA DE IMAGEN PRINCIPAL */}
+              {/* IMAGEN PRINCIPAL */}
               <div className="md:col-span-2">
                 <label
                   htmlFor="image_file"
@@ -786,6 +929,63 @@ export default async function LaBuenaNoticiaAdminPage({
                     </p>
                   </div>
 
+                  {/* EDITAR IMAGEN */}
+                  <div className="w-full rounded-xl border border-gray-200 bg-gray-50 p-4">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                      {noticia.image_url && (
+                        <div className="h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white">
+                          <img
+                            src={noticia.image_url}
+                            alt={`Imagen de ${noticia.title}`}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold text-[#071428]">
+                          Imagen principal
+                        </p>
+
+                        <p className="mt-1 text-xs text-gray-500">
+                          {noticia.image_url
+                            ? "Puedes reemplazar la fotografía actual."
+                            : "Esta noticia todavía no tiene una fotografía."}
+                        </p>
+
+                        <form
+                          action={editarImagenNoticia}
+                          className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center"
+                        >
+                          <input
+                            type="hidden"
+                            name="id"
+                            value={noticia.id}
+                          />
+
+                          <input
+                            type="file"
+                            name="image_file"
+                            accept="image/png,image/jpeg,image/webp,image/gif"
+                            required
+                            className="min-w-0 flex-1 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#071428] file:px-4 file:py-2 file:text-xs file:font-bold file:text-white"
+                          />
+
+                          <button
+                            type="submit"
+                            className="shrink-0 rounded-lg bg-[#bf0a30] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#a00828]"
+                          >
+                            Actualizar imagen
+                          </button>
+                        </form>
+
+                        <p className="mt-2 text-[11px] text-gray-400">
+                          PNG, JPG, WEBP o GIF · Máximo 8 MB.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
                   {noticia.status === "published" && (
                     <Link
                       href={`/la-buena-noticia/${noticia.slug}`}
@@ -817,10 +1017,7 @@ export default async function LaBuenaNoticiaAdminPage({
               en el hero de la página de inicio.
             </p>
 
-            <form
-              action={guardarPatrocinador}
-              className="mt-6 space-y-5"
-            >
+            <form action={guardarPatrocinador} className="mt-6 space-y-5">
               <div>
                 <label
                   htmlFor="name"
@@ -926,6 +1123,7 @@ export default async function LaBuenaNoticiaAdminPage({
             </form>
           </div>
 
+          {/* VISTA PREVIA DEL PATROCINADOR */}
           <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
             <p className="text-xs font-black uppercase tracking-[0.18em] text-[#bf0a30]">
               Vista previa
