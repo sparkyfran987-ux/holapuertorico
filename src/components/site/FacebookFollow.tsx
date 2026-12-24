@@ -37,6 +37,18 @@ const socialNetworks = [
       </svg>
     ),
   },
+  {
+    name: "TikTok",
+    description: "Videos cortos, tendencias y momentos de Puerto Rico.",
+    url: "https://www.tiktok.com/@holapuertoricotv",
+    label: "Visitar TikTok",
+    color: "#000000",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M19.6 7.2a6.8 6.8 0 0 1-4.1-1.4v9.1a6.1 6.1 0 1 1-5.3-6.1v3.3a2.8 2.8 0 1 0 2 2.7V0h3.3c.2 2.1 1.8 3.8 4.1 4.1v3.1Z" />
+      </svg>
+    ),
+  },
 ];
 
 export default function FacebookFollow() {
@@ -75,7 +87,7 @@ export default function FacebookFollow() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {socialNetworks.map((network) => (
             <a
               key={network.name}
@@ -104,7 +116,10 @@ export default function FacebookFollow() {
               </p>
 
               <div className="mt-7 flex items-center justify-between border-t border-white/10 pt-5">
-                <span className="text-sm font-black" style={{ color: network.color }}>
+                <span
+                  className="text-sm font-black"
+                  style={{ color: network.color === "#000000" ? "#ffffff" : network.color }}
+                >
                   {network.label}
                 </span>
 
